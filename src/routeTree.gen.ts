@@ -10,33 +10,193 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiChefRouteImport } from './routes/ai-chef'
+import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as FoodScannerRouteImport } from './routes/food-scanner'
+import { Route as GroceryListRouteImport } from './routes/grocery-list'
+import { Route as MealPlannerRouteImport } from './routes/meal-planner'
+import { Route as MealPrepRouteImport } from './routes/meal-prep'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as NutritionRouteImport } from './routes/nutrition'
+import { Route as PantryRouteImport } from './routes/pantry'
+import { Route as ProfileRouteImport } from './routes/profile'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiChefRoute = AiChefRouteImport.update({
+  id: '/ai-chef',
+  path: '/ai-chef',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BudgetRoute = BudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoodScannerRoute = FoodScannerRouteImport.update({
+  id: '/food-scanner',
+  path: '/food-scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroceryListRoute = GroceryListRouteImport.update({
+  id: '/grocery-list',
+  path: '/grocery-list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MealPlannerRoute = MealPlannerRouteImport.update({
+  id: '/meal-planner',
+  path: '/meal-planner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MealPrepRoute = MealPrepRouteImport.update({
+  id: '/meal-prep',
+  path: '/meal-prep',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NutritionRoute = NutritionRouteImport.update({
+  id: '/nutrition',
+  path: '/nutrition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PantryRoute = PantryRouteImport.update({
+  id: '/pantry',
+  path: '/pantry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-chef': typeof AiChefRoute
+  '/budget': typeof BudgetRoute
+  '/community': typeof CommunityRoute
+  '/discover': typeof DiscoverRoute
+  '/food-scanner': typeof FoodScannerRoute
+  '/grocery-list': typeof GroceryListRoute
+  '/meal-planner': typeof MealPlannerRoute
+  '/meal-prep': typeof MealPrepRoute
+  '/notifications': typeof NotificationsRoute
+  '/nutrition': typeof NutritionRoute
+  '/pantry': typeof PantryRoute
+  '/profile': typeof ProfileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-chef': typeof AiChefRoute
+  '/budget': typeof BudgetRoute
+  '/community': typeof CommunityRoute
+  '/discover': typeof DiscoverRoute
+  '/food-scanner': typeof FoodScannerRoute
+  '/grocery-list': typeof GroceryListRoute
+  '/meal-planner': typeof MealPlannerRoute
+  '/meal-prep': typeof MealPrepRoute
+  '/notifications': typeof NotificationsRoute
+  '/nutrition': typeof NutritionRoute
+  '/pantry': typeof PantryRoute
+  '/profile': typeof ProfileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-chef': typeof AiChefRoute
+  '/budget': typeof BudgetRoute
+  '/community': typeof CommunityRoute
+  '/discover': typeof DiscoverRoute
+  '/food-scanner': typeof FoodScannerRoute
+  '/grocery-list': typeof GroceryListRoute
+  '/meal-planner': typeof MealPlannerRoute
+  '/meal-prep': typeof MealPrepRoute
+  '/notifications': typeof NotificationsRoute
+  '/nutrition': typeof NutritionRoute
+  '/pantry': typeof PantryRoute
+  '/profile': typeof ProfileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/ai-chef'
+    | '/budget'
+    | '/community'
+    | '/discover'
+    | '/food-scanner'
+    | '/grocery-list'
+    | '/meal-planner'
+    | '/meal-prep'
+    | '/notifications'
+    | '/nutrition'
+    | '/pantry'
+    | '/profile'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/ai-chef'
+    | '/budget'
+    | '/community'
+    | '/discover'
+    | '/food-scanner'
+    | '/grocery-list'
+    | '/meal-planner'
+    | '/meal-prep'
+    | '/notifications'
+    | '/nutrition'
+    | '/pantry'
+    | '/profile'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai-chef'
+    | '/budget'
+    | '/community'
+    | '/discover'
+    | '/food-scanner'
+    | '/grocery-list'
+    | '/meal-planner'
+    | '/meal-prep'
+    | '/notifications'
+    | '/nutrition'
+    | '/pantry'
+    | '/profile'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiChefRoute: typeof AiChefRoute
+  BudgetRoute: typeof BudgetRoute
+  CommunityRoute: typeof CommunityRoute
+  DiscoverRoute: typeof DiscoverRoute
+  FoodScannerRoute: typeof FoodScannerRoute
+  GroceryListRoute: typeof GroceryListRoute
+  MealPlannerRoute: typeof MealPlannerRoute
+  MealPrepRoute: typeof MealPrepRoute
+  NotificationsRoute: typeof NotificationsRoute
+  NutritionRoute: typeof NutritionRoute
+  PantryRoute: typeof PantryRoute
+  ProfileRoute: typeof ProfileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +208,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-chef': {
+      id: '/ai-chef'
+      path: '/ai-chef'
+      fullPath: '/ai-chef'
+      preLoaderRoute: typeof AiChefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/budget': {
+      id: '/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof BudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/food-scanner': {
+      id: '/food-scanner'
+      path: '/food-scanner'
+      fullPath: '/food-scanner'
+      preLoaderRoute: typeof FoodScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grocery-list': {
+      id: '/grocery-list'
+      path: '/grocery-list'
+      fullPath: '/grocery-list'
+      preLoaderRoute: typeof GroceryListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meal-planner': {
+      id: '/meal-planner'
+      path: '/meal-planner'
+      fullPath: '/meal-planner'
+      preLoaderRoute: typeof MealPlannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meal-prep': {
+      id: '/meal-prep'
+      path: '/meal-prep'
+      fullPath: '/meal-prep'
+      preLoaderRoute: typeof MealPrepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nutrition': {
+      id: '/nutrition'
+      path: '/nutrition'
+      fullPath: '/nutrition'
+      preLoaderRoute: typeof NutritionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pantry': {
+      id: '/pantry'
+      path: '/pantry'
+      fullPath: '/pantry'
+      preLoaderRoute: typeof PantryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiChefRoute: AiChefRoute,
+  BudgetRoute: BudgetRoute,
+  CommunityRoute: CommunityRoute,
+  DiscoverRoute: DiscoverRoute,
+  FoodScannerRoute: FoodScannerRoute,
+  GroceryListRoute: GroceryListRoute,
+  MealPlannerRoute: MealPlannerRoute,
+  MealPrepRoute: MealPrepRoute,
+  NotificationsRoute: NotificationsRoute,
+  NutritionRoute: NutritionRoute,
+  PantryRoute: PantryRoute,
+  ProfileRoute: ProfileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

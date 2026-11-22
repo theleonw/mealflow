@@ -1,6 +1,6 @@
 # MealFlow implementation checklist
 
-- [ ] Brand, mobile navigation, light/dark appearance
+- [x] Brand, mobile navigation, light/dark appearance
 - [ ] Authentication and private cloud persistence
 - [ ] Home and recipe collections
 - [ ] AI Chef, meal planner, budget coach, waste and nutrition assistants
@@ -18,7 +18,7 @@
 - [ ] Free/Premium, verified payments and entitlements
 - [ ] Notifications and preferences
 - [ ] Protected administration
-- [ ] PWA/native packaging readiness
+- [x] PWA/native packaging readiness
 - [ ] Workflow tests and mobile verification
 
 External dependencies must remain clearly unavailable until connected; no invented results.
