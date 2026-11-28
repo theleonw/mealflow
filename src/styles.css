@@ -375,3 +375,7 @@ h1,h2,h3 { font-family: var(--font-display); letter-spacing: 0; }
   .tracker-week-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   .tracker-big { font-size: 30px; }
 }
+
+/* Store apps (iOS/Android): keep content clear of the status bar and notch. env() is 0 on the website. */
+.topbar { box-sizing: content-box; padding-top: env(safe-area-inset-top); }
+.native-app .auth-cover-inner { padding-top: calc(20px + env(safe-area-inset-top)); }

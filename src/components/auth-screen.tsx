@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { publicWebOrigin, useIsNativeApp } from "@/lib/native";
 import { readStoredPlan } from "@/lib/nutrition-plan";
 import { readPendingPlan, savePlan, writePendingPlan } from "@/lib/save-plan";
 import { useMealFlow } from "./mealflow-provider";
@@ -87,7 +88,7 @@ export function AuthScreen() {
     try {
       const password = String(form.get("password"));
       if (mode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } });
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: publicWebOrigin() } });
         if (authError) throw authError;
         if (!data.session) { setSent(email.trim()); return; }
       } else {
@@ -102,12 +103,13 @@ export function AuthScreen() {
     if (!email.trim()) { setError("Escribe tu correo para enviarte el enlace de recuperación."); return; }
     setBusy(true); setError("");
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${publicWebOrigin()}/reset-password` });
       if (resetError) throw resetError;
       toast.success("Si el correo tiene una cuenta, recibirás un enlace para recuperar la contraseña.");
     } catch (err) { report(err); } finally { setBusy(false); }
   }
 
+  const native = useIsNativeApp();
   async function oauth(provider: "google" | "lovable") {
     setBusy(true); setError("");
     try {
@@ -140,8 +142,9 @@ export function AuthScreen() {
             <Button type="button" variant="ghost" role="tab" aria-selected={mode === "signin"} disabled={busy} onClick={()=>{setMode("signin");setError("");}}>Entrar</Button>
             <Button type="button" variant="ghost" role="tab" aria-selected={mode === "signup"} disabled={busy} onClick={()=>{setMode("signup");setError("");}}>Crear cuenta</Button>
           </div>
-          <div className="grid gap-3"><Button disabled={busy} variant="outline" className="auth-social" onClick={()=>void oauth("google")}><GoogleIcon/>Continuar con Google</Button><Button disabled={busy} variant="outline" className="auth-social" onClick={()=>void oauth("lovable")}><LovableMark/>Continuar con Lovable</Button></div>
-          <div className="auth-divider"><span>o con tu correo</span></div>
+          {/* Google blocks its sign-in inside app web views, and Apple then also requires Sign in with Apple, so the store apps use email only. */}
+          {!native && <><div className="grid gap-3"><Button disabled={busy} variant="outline" className="auth-social" onClick={()=>void oauth("google")}><GoogleIcon/>Continuar con Google</Button><Button disabled={busy} variant="outline" className="auth-social" onClick={()=>void oauth("lovable")}><LovableMark/>Continuar con Lovable</Button></div>
+          <div className="auth-divider"><span>o con tu correo</span></div></>}
           <form onSubmit={submit} className="grid gap-4">
             <label className="auth-field"><span>Correo electrónico</span><div><Mail size={18}/><input id="auth-email" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@correo.com" required disabled={busy}/></div></label>
             <label className="auth-field"><span>Contraseña</span><div><Lock size={18}/><input name="password" type={show ? "text" : "password"} minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={mode === "signup" ? "Al menos 8 caracteres" : "Tu contraseña"} required disabled={busy}/><Button type="button" variant="ghost" size="icon" className="auth-eye" aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={()=>setShow(!show)}>{show ? <EyeOff/> : <Eye/>}</Button></div></label>
@@ -153,6 +156,7 @@ export function AuthScreen() {
           <Link to="/" className="auth-guest">Explorar sin cuenta <ArrowRight size={13}/></Link>
         </>}
         <p className="auth-trust"><ShieldCheck size={15}/>Tu rutina es personal. Tus datos también.</p>
+        <p className="subtle text-center text-xs mt-3">Al continuar aceptas los <Link to="/terms" className="underline">Términos de uso</Link> y la <Link to="/privacy" className="underline">Política de privacidad</Link>.</p>
       </div>
     </main>
   </div>;

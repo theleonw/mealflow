@@ -5,7 +5,7 @@
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
         <string>MealFlow</string>
 	<key>CFBundleExecutable</key>
@@ -49,13 +49,11 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -67,10 +65,12 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>MealFlow uses the camera to scan food and products.</string>
+	<string>MealFlow usa la cámara para fotografiar tu comida o tu nevera y estimar calorías e ingredientes, y para escanear códigos de barras de productos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>MealFlow lets you choose food photos from your library.</string>
+	<string>MealFlow te deja elegir una foto de tu comida o de tu nevera para estimar calorías e ingredientes.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>MealFlow can save your food photos to your library.</string>
+	<string>MealFlow puede guardar en tu fototeca las fotos de comida que tomes.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

@@ -28,7 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
-- Native store apps use Capacitor (capacitor.config.ts) wrapping the hosted site via server.url, because the app relies on SSR/server functions; switch the URL to the published domain before store builds.
+- Native store apps use Capacitor and bundle the SPA build from `bun run build:native` (.output/public). Server functions are sent to the published site (VITE_NATIVE_API_ORIGIN, src/lib/native.ts), which allows the app origins via CORS/CSRF (src/lib/native-origins.ts, src/server.ts, src/start.ts). Keep new server functions working cross-origin and publish the site after server changes. Store steps are in docs/publicar-en-tiendas.md.
 - Keep a single auth transition subscriber in MealFlowProvider; clear user-owned state and query caches on sign-out to prevent stale private data from surviving account changes.
 - Keep password recovery on the public /reset-password route and require a recovery link before allowing updates; a regular signed-in session is not a recovery grant.
 - Store private identity fields in public.profiles, created by the auth lifecycle trigger; synchronize the existing preference display name to preserve current profile screens.

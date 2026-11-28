@@ -24,8 +24,10 @@ import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PantryRouteImport } from './routes/pantry'
 import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackerRouteImport } from './routes/tracker'
 
 const IndexRoute = IndexRouteImport.update({
@@ -103,6 +105,11 @@ const PremiumRoute = PremiumRouteImport.update({
   path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -111,6 +118,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackerRoute = TrackerRouteImport.update({
@@ -135,8 +147,10 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
   '/premium': typeof PremiumRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
 }
 export interface FileRoutesByTo {
@@ -155,8 +169,10 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
   '/premium': typeof PremiumRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
 }
 export interface FileRoutesById {
@@ -176,8 +192,10 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
   '/premium': typeof PremiumRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/tracker': typeof TrackerRoute
 }
 export interface FileRouteTypes {
@@ -198,8 +216,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/pantry'
     | '/premium'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
+    | '/terms'
     | '/tracker'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -218,8 +238,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/pantry'
     | '/premium'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
+    | '/terms'
     | '/tracker'
   id:
     | '__root__'
@@ -238,8 +260,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/pantry'
     | '/premium'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
+    | '/terms'
     | '/tracker'
   fileRoutesById: FileRoutesById
 }
@@ -259,8 +283,10 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PantryRoute: typeof PantryRoute
   PremiumRoute: typeof PremiumRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
   TrackerRoute: typeof TrackerRoute
 }
 
@@ -371,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -383,6 +416,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tracker': {
@@ -411,8 +451,10 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PantryRoute: PantryRoute,
   PremiumRoute: PremiumRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
   TrackerRoute: TrackerRoute,
 }
 export const routeTree = rootRouteImport
