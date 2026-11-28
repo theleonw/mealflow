@@ -341,3 +341,7 @@ h1,h2,h3 { font-family: var(--font-display); letter-spacing: 0; }
 .filter-chips button { flex-shrink:0; height:36px; padding:0 14px; border-radius:99px; border:1px solid var(--border); background:var(--card); font-size:13px; font-weight:500; }
 .filter-chips button.selected { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; } }
+
+/* Store apps (iOS/Android): keep content clear of the status bar and notch. env() is 0 on the website. */
+.topbar { box-sizing: content-box; padding-top: env(safe-area-inset-top); }
+.native-app .auth-cover-inner { padding-top: calc(20px + env(safe-area-inset-top)); }

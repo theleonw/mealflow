@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { MealFlowProvider } from "@/components/mealflow-provider";
 import { MealFlowShell } from "@/components/mealflow-shell";
+import { NativeBridge } from "@/components/native-bridge";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -139,6 +140,7 @@ function RootComponent() {
           <Outlet />
         </MealFlowShell>
         <Toaster />
+        <NativeBridge />
       </MealFlowProvider>
     </QueryClientProvider>
   );

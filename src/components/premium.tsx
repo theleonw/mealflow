@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PAYMENTS_ENABLED, isPremium, premiumFeatures, premiumPlans } from "@/lib/premium";
 import { useMealFlow } from "./mealflow-provider";
+import { useIsNativeApp } from "@/lib/native";
+import { buyPremium, inAppPurchasesEnabled, restorePremium } from "@/lib/purchases";
 
 export function Premium() {
   const { user } = useMealFlow();
@@ -17,12 +19,45 @@ export function Premium() {
       maximumFractionDigits: 0,
     }).format(n);
   const selected = premiumPlans.find((p) => p.id === plan) ?? premiumPlans[1];
+  const native = useIsNativeApp();
+  const [buying, setBuying] = useState(false);
+  // Store apps: never show a button that cannot complete a purchase (App Review 2.1); while
+  // payments are off, Premium is free early access for signed-in users.
+  const sellable = native ? inAppPurchasesEnabled() : true;
 
-  function subscribe() {
+  async function subscribe() {
     if (!user) return;
     if (!PAYMENTS_ENABLED) {
       toast("Payments are being connected. You will be able to subscribe very soon.");
       return;
+    }
+    if (!native) return;
+    setBuying(true);
+    try {
+      const outcome = await buyPremium(user.id, plan);
+      if (outcome === "purchased") toast.success("¡Bienvenido a Premium!");
+      else if (outcome === "unavailable")
+        toast.error("Este plan no está disponible en la tienda ahora mismo.");
+    } catch {
+      toast.error("La compra no se completó. No se hizo ningún cobro.");
+    } finally {
+      setBuying(false);
+    }
+  }
+
+  async function restore() {
+    if (!user) return;
+    setBuying(true);
+    try {
+      toast(
+        (await restorePremium(user.id))
+          ? "Compras restauradas."
+          : "No encontramos compras para restaurar.",
+      );
+    } catch {
+      toast.error("No pudimos restaurar tus compras.");
+    } finally {
+      setBuying(false);
     }
   }
 
@@ -48,7 +83,7 @@ export function Premium() {
             <Sparkles className="text-primary" /> You are Premium. Thank you for supporting
             MealFlow.
           </p>
-        ) : (
+        ) : !sellable ? null : (
           <div className="grid grid-cols-1 gap-3 mt-7" role="radiogroup">
             {premiumPlans.map((p) => (
               <button
@@ -101,10 +136,30 @@ export function Premium() {
           account settings.
         </p>
 
+        {native && sellable && user && (
+          <Button
+            variant="link"
+            className="w-full mt-2"
+            disabled={buying}
+            onClick={() => void restore()}
+          >
+            Restaurar compras
+          </Button>
+        )}
+
         {!active && (
           <div className="survey-footer">
-            {user ? (
-              <Button className="w-full h-13 text-[15px] gap-2" onClick={subscribe}>
+            {user && !sellable ? (
+              <p className="stat-card text-center text-sm font-semibold">
+                <Sparkles className="inline text-primary mr-2" size={16} />
+                Early access: every Premium feature is included free with your account for now.
+              </p>
+            ) : user ? (
+              <Button
+                className="w-full h-13 text-[15px] gap-2"
+                disabled={buying}
+                onClick={() => void subscribe()}
+              >
                 <Crown size={18} />
                 Get Premium · {fmt(selected.price, selected.currency)}/{selected.period}
               </Button>

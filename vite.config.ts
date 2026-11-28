@@ -9,10 +9,18 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// `bun run build:native` sets MEALFLOW_NATIVE=1: Start then also writes a static SPA shell
+// (dist/client/index.html) that Capacitor bundles inside the iOS/Android app. Server functions
+// (AI Chef, photo scan) still run on the published Lovable site; see src/lib/native.ts.
+const native = process.env["MEALFLOW_NATIVE"] === "1";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(native
+      ? { spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } } }
+      : {}),
   },
 });
