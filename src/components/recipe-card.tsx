@@ -32,6 +32,10 @@ export function RecipeCard({ recipe, onOpen }: { recipe: Recipe; onOpen: (r: Rec
         width={1024}
         height={768}
         loading="lazy"
+        onError={(e) => {
+          if (recipe.fallback && e.currentTarget.src !== recipe.fallback)
+            e.currentTarget.src = recipe.fallback;
+        }}
         className="recipe-image"
       />
       {!recipe.custom && (

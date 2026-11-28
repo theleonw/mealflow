@@ -35,7 +35,13 @@ type Base = {
 
 /** Photo credit for Wikimedia Commons pictures (their licenses ask for it). */
 export type PhotoCredit = { author: string; license: string; page: string };
-export type Recipe = Base & { image: string; calories: number; credit?: PhotoCredit };
+export type Recipe = Base & {
+  image: string;
+  calories: number;
+  credit?: PhotoCredit;
+  /** Drawn cover to show when the photo cannot load. */
+  fallback?: string;
+};
 
 // Simple illustrated cover for recipes without a photo.
 function art(emoji: string, hue: number) {
@@ -1325,11 +1331,14 @@ export function sectionOf(r: Base): Section {
   return first === "Snack" ? "Snacks" : first === "Dessert" ? "Desserts" : (first ?? "Dinner");
 }
 
-function withPhoto<T extends { id: string; image: string }>(r: T): T & { credit?: PhotoCredit } {
+function withPhoto<T extends { id: string; image: string; section?: Section }>(
+  r: T,
+): T & { credit?: PhotoCredit; fallback?: string } {
   const p = photos[r.id];
   if (!p) return r;
   const [image, author, license, page] = p;
-  return { ...r, image, credit: { author, license, page } };
+  const fallback = art(...sectionEmoji[r.section ?? "Lunch"]);
+  return { ...r, image, fallback, credit: { author, license, page } };
 }
 
 const fromLibrary: (Base & { image: string })[] = library.map(({ query: _query, ...r }) => ({
