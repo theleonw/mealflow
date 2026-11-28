@@ -1,6 +1,10 @@
 import bowl from "@/assets/meal-bowl.jpg";
 import salmon from "@/assets/salmon.jpg";
 import toast from "@/assets/toast.jpg";
+import { library, type Section } from "./library";
+import { photos } from "./library/photos";
+
+export type { Section };
 
 // Recipe library. Macros are per serving and are estimates from standard food tables.
 // cost: 1 = budget staples, 2 = mid-range, 3 = premium ingredients.
@@ -23,9 +27,21 @@ type Base = {
   animal: Animal;
   cost: 1 | 2 | 3;
   custom?: boolean;
+  /** Menu section in Discover. */
+  section?: Section;
+  /** Grams per serving for each ingredient, same order as ingredients. */
+  amounts?: number[];
 };
 
-export type Recipe = Base & { image: string; calories: number };
+/** Photo credit for Wikimedia Commons pictures (their licenses ask for it). */
+export type PhotoCredit = { author: string; license: string; page: string };
+export type Recipe = Base & {
+  image: string;
+  calories: number;
+  credit?: PhotoCredit;
+  /** Drawn cover to show when the photo cannot load. */
+  fallback?: string;
+};
 
 // Simple illustrated cover for recipes without a photo.
 function art(emoji: string, hue: number) {
@@ -1295,7 +1311,44 @@ const more: (Base & { image: string })[] = [
   },
 ];
 
-export const recipes: Recipe[] = [...list, ...more].map((r) => ({ ...r, calories: kcal(r) }));
+const sectionEmoji: Record<Section, [string, number]> = {
+  Breakfast: ["🍳", 40],
+  Lunch: ["🥗", 120],
+  Dinner: ["🍽️", 200],
+  Salads: ["🥬", 100],
+  Soups: ["🍲", 25],
+  Smoothies: ["🥤", 320],
+  Snacks: ["🥜", 60],
+  Desserts: ["🍰", 340],
+};
+
+/** Section for the recipes written before sections existed. */
+export function sectionOf(r: Base): Section {
+  if (/smoothie|shake|lassi/i.test(r.id + " " + r.title)) return "Smoothies";
+  if (/soup|stew/i.test(r.title)) return "Soups";
+  if (/salad/i.test(r.title) && !r.meals.includes("Breakfast")) return "Salads";
+  const first = r.meals[0];
+  return first === "Snack" ? "Snacks" : first === "Dessert" ? "Desserts" : (first ?? "Dinner");
+}
+
+function withPhoto<T extends { id: string; image: string; section?: Section }>(
+  r: T,
+): T & { credit?: PhotoCredit; fallback?: string } {
+  const p = photos[r.id];
+  if (!p) return r;
+  const [image, author, license, page] = p;
+  const fallback = art(...sectionEmoji[r.section ?? "Lunch"]);
+  return { ...r, image, fallback, credit: { author, license, page } };
+}
+
+const fromLibrary: (Base & { image: string })[] = library.map(({ query: _query, ...r }) => ({
+  ...r,
+  image: art(...sectionEmoji[r.section]),
+}));
+
+export const recipes: Recipe[] = [...list, ...more, ...fromLibrary].map((r) =>
+  withPhoto({ ...r, section: r.section ?? sectionOf(r), calories: kcal(r) }),
+);
 
 export function withCalories(r: Base & { image: string }): Recipe {
   return { ...r, calories: kcal(r) };
