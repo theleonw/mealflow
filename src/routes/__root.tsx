@@ -16,6 +16,7 @@ import { NativeBridge } from "@/components/native-bridge";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { bootScript } from "../lib/appearance";
 
 function NotFoundComponent() {
   return (
@@ -108,6 +109,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
+    // Applies the saved theme and hides the intro for returning visitors before first paint.
+    scripts: [{ children: bootScript }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -117,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
