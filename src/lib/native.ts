@@ -31,12 +31,40 @@ export function publicWebOrigin(): string {
   return typeof window === "undefined" ? NATIVE_API_ORIGIN : window.location.origin;
 }
 
-/** Sends server function calls from the store apps to the published site. */
-export const serverFnFetch: typeof fetch = (input, init) => {
-  if (isNativeApp() && typeof input === "string" && input.startsWith("/")) {
-    return fetch(NATIVE_API_ORIGIN + input, init);
+/**
+ * Sends server function calls from the store apps to the published site.
+ *
+ * Inside the app they go through the phone's own HTTP stack (CapacitorHttp), not the web view's
+ * fetch: no CORS preflight that a host, proxy or redirect can break ("Failed to fetch"). The app
+ * origin is sent as Origin so the CSRF check in src/start.ts still applies, and only JSON is
+ * accepted so the response never needs streaming.
+ */
+export const serverFnFetch: typeof fetch = async (input, init) => {
+  if (!(isNativeApp() && typeof input === "string" && input.startsWith("/")))
+    return fetch(input, init);
+  const { CapacitorHttp } = await import("@capacitor/core");
+  const headers: Record<string, string> = {};
+  new Headers(init?.headers).forEach((value, key) => (headers[key] = value));
+  headers["accept"] = "application/json";
+  headers["origin"] = window.location.origin;
+  if (init?.body != null && typeof init.body !== "string") {
+    throw new Error("Unsupported request body in the MealFlow app");
   }
-  return fetch(input, init);
+  const res = await CapacitorHttp.request({
+    url: NATIVE_API_ORIGIN + input,
+    method: init?.method ?? "GET",
+    headers,
+    // Sent as a JSON object: native JSON bodies given as strings can be double-encoded.
+    ...(typeof init?.body === "string" ? { data: JSON.parse(init.body) as unknown } : {}),
+    responseType: "text",
+    connectTimeout: 30_000,
+    readTimeout: 120_000,
+  });
+  const body = typeof res.data === "string" ? res.data : JSON.stringify(res.data);
+  return new Response(res.status === 204 ? null : body, {
+    status: res.status,
+    headers: res.headers,
+  });
 };
 
 const noSubscribe = () => () => undefined;
