@@ -3,9 +3,8 @@ import { Capacitor } from "@capacitor/core";
 
 // The store apps bundle the web app (see `bun run build:native`), but server functions
 // (AI Chef, photo scan, account deletion) still run on the published MealFlow site. Set
-// VITE_NATIVE_API_ORIGIN to the published domain before a store build; the default is the
-// Lovable site the app used before it was bundled.
-const DEFAULT_API_ORIGIN = "https://id-preview--4e7d1c95-a189-4fd4-b6af-d2628a7e4fbc.lovable.app";
+// VITE_NATIVE_API_ORIGIN to override; the default is the published MealFlow site.
+const DEFAULT_API_ORIGIN = "https://screenshot-to-soul-5758.lovable.app";
 
 export const NATIVE_API_ORIGIN = (
   (import.meta.env["VITE_NATIVE_API_ORIGIN"] as string | undefined) || DEFAULT_API_ORIGIN
