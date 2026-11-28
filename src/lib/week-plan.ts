@@ -24,7 +24,13 @@ const slotsFor: Record<number, MealType[]> = {
   5: ["Breakfast", "Snack", "Lunch", "Snack", "Dinner"],
   6: ["Breakfast", "Snack", "Lunch", "Snack", "Dinner", "Snack"],
 };
-const share: Record<MealType, number> = { Breakfast: 0.25, Lunch: 0.35, Dinner: 0.3, Snack: 0.1 };
+const share: Record<MealType, number> = {
+  Breakfast: 0.25,
+  Lunch: 0.35,
+  Dinner: 0.3,
+  Snack: 0.1,
+  Dessert: 0.1,
+};
 
 export function addDays(date: string, n: number) {
   const d = new Date(date + "T12:00:00");

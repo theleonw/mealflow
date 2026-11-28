@@ -14,7 +14,6 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { recipes } from "@/lib/recipes";
 import { buildPlan, readStoredPlan, type StoredPlan } from "@/lib/nutrition-plan";
 import { savePlan } from "@/lib/save-plan";
 import { hasPremiumAccess } from "@/lib/premium";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/household";
 import { todayKey } from "@/lib/mealflow";
 import { useMealFlow } from "./mealflow-provider";
+import { useAllRecipes } from "./food-features";
 
 function Locked({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -67,6 +67,7 @@ function NeedsPlan({ title }: { title: string }) {
 /** Meal Planner: fill the next 7 days from the user's plan, budget, allergies and household. */
 export function WeekPlanner({ day }: { day: string }) {
   const { user, meals, preferences, refresh, requireUser } = useMealFlow();
+  const recipes = useAllRecipes();
   const [busy, setBusy] = useState(false);
   const stored = readStoredPlan(user?.user_metadata);
   const household = householdOf(user);
