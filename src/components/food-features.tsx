@@ -27,6 +27,14 @@ import { allRecipes, toRow, type CustomRecipeInput } from "@/lib/custom-recipes"
 import type { Animal, MealType, Recipe } from "@/lib/recipes";
 import { commonAllergens } from "@/lib/nutrition-plan";
 import { todayKey } from "@/lib/mealflow";
+import {
+  TRACKER_MEALS,
+  defaultMeal,
+  parseMeal,
+  sumLogs,
+  tagMeal,
+  type TrackerMeal,
+} from "@/lib/macro-tracker";
 import { useMealFlow } from "./mealflow-provider";
 
 export function useAllRecipes() {
@@ -90,11 +98,18 @@ function PhotoPicker({
 }
 
 /** Food log for one day: AI photo, recipes, manual entries and copy-from-yesterday. */
-export function FoodLog() {
+export function FoodLog({
+  date: controlledDate,
+  onDateChange,
+  title = "Food log",
+}: { date?: string; onDateChange?: (d: string) => void; title?: string } = {}) {
   const { user, nutrition, refresh, requireUser } = useMealFlow();
   const recipes = useAllRecipes();
   const scanFn = useServerFn(scanMealPhoto);
-  const [date, setDate] = useState(todayKey());
+  const [ownDate, setOwnDate] = useState(todayKey());
+  const date = controlledDate ?? ownDate;
+  const setDate = (d: string) => (onDateChange ? onDateChange(d) : setOwnDate(d));
+  const [meal, setMeal] = useState<TrackerMeal>(() => defaultMeal());
   const [busy, setBusy] = useState(false);
   const [scan, setScan] = useState<MealScan | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -132,6 +147,7 @@ export function FoodLog() {
         log_date: date,
         servings: 1,
         ...r,
+        name: tagMeal(meal, r.name),
         calories: round(r.calories),
         protein: round(r.protein),
         carbs: round(r.carbs),
@@ -255,35 +271,54 @@ export function FoodLog() {
   return (
     <section className="grid gap-4 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">Food log</h2>
-        <input
-          type="date"
-          className="field max-w-44"
-          value={date}
-          max={todayKey()}
-          onChange={(e) => setDate(e.target.value || todayKey())}
-          aria-label="Log date"
-        />
+        <h2 className="section-title">{title}</h2>
+        {!onDateChange && (
+          <input
+            type="date"
+            className="field max-w-44"
+            value={date}
+            max={todayKey()}
+            onChange={(e) => setDate(e.target.value || todayKey())}
+            aria-label="Log date"
+          />
+        )}
       </div>
-      <div className="stat-card grid grid-cols-4 gap-2 text-center text-sm">
-        <div>
-          <span className="subtle block">kcal</span>
-          <strong>{round(totals.kcal)}</strong>
+      {!onDateChange && (
+        <div className="stat-card grid grid-cols-4 gap-2 text-center text-sm">
+          <div>
+            <span className="subtle block">kcal</span>
+            <strong>{round(totals.kcal)}</strong>
+          </div>
+          <div>
+            <span className="subtle block">Protein</span>
+            <strong>{round(totals.p)} g</strong>
+          </div>
+          <div>
+            <span className="subtle block">Carbs</span>
+            <strong>{round(totals.c)} g</strong>
+          </div>
+          <div>
+            <span className="subtle block">Fat</span>
+            <strong>{round(totals.f)} g</strong>
+          </div>
         </div>
-        <div>
-          <span className="subtle block">Protein</span>
-          <strong>{round(totals.p)} g</strong>
-        </div>
-        <div>
-          <span className="subtle block">Carbs</span>
-          <strong>{round(totals.c)} g</strong>
-        </div>
-        <div>
-          <span className="subtle block">Fat</span>
-          <strong>{round(totals.f)} g</strong>
-        </div>
-      </div>
+      )}
       <div className="grid grid-cols-1 gap-2">
+        <div className="meal-chips" role="radiogroup" aria-label="Add to meal">
+          {TRACKER_MEALS.map((m) => (
+            <Button
+              key={m}
+              size="sm"
+              type="button"
+              role="radio"
+              aria-checked={meal === m}
+              variant={meal === m ? "default" : "outline"}
+              onClick={() => setMeal(m)}
+            >
+              {m}
+            </Button>
+          ))}
+        </div>
         <input
           className="field"
           placeholder="Optional: describe it (e.g. 'with 1 tbsp of oil')"
@@ -317,7 +352,7 @@ export function FoodLog() {
       </div>
 
       {scan && (
-        <div className="stat-card grid gap-3">
+        <div className="stat-card grid grid-cols-1 gap-3">
           <div className="flex items-start gap-3">
             {preview && (
               <img src={preview} alt="" className="size-16 rounded-lg object-cover shrink-0" />
@@ -385,7 +420,7 @@ export function FoodLog() {
       )}
 
       {mode === "recipe" && (
-        <div className="stat-card grid gap-2">
+        <div className="stat-card grid grid-cols-1 gap-2">
           <div className="flex items-center gap-2">
             <Search size={18} className="text-muted-foreground" />
             <input
@@ -467,52 +502,72 @@ export function FoodLog() {
           {user ? "Nothing logged for this day yet." : "Sign in to keep a food log."}
         </p>
       ) : (
-        day.map((n) => (
-          <div className="list-row" key={n.id}>
-            <div className="min-w-0">
-              <strong className="text-sm block truncate">{n.name}</strong>
-              <p className="subtle text-xs">
-                {round(Number(n.calories) * Number(n.servings))} kcal · P{" "}
-                {round(Number(n.protein) * Number(n.servings))} · C{" "}
-                {round(Number(n.carbs) * Number(n.servings))} · F{" "}
-                {round(Number(n.fat) * Number(n.servings))}
-              </p>
+        [...TRACKER_MEALS, null].map((group) => {
+          const rows = day.filter((n) => parseMeal(n.name).meal === group);
+          if (!rows.length) return null;
+          const t = sumLogs(rows);
+          return (
+            <div key={group ?? "other"} className="grid gap-2">
+              <div className="meal-group-head">
+                <strong>{group ?? "Other"}</strong>
+                <span className="subtle text-xs">
+                  {round(t.kcal)} kcal · P {round(t.protein)} · C {round(t.carbs)} · F{" "}
+                  {round(t.fat)}
+                </span>
+              </div>
+              {rows.map((n) => (
+                <div className="list-row" key={n.id}>
+                  <div className="min-w-0">
+                    <strong className="text-sm block truncate">{parseMeal(n.name).label}</strong>
+                    <p className="subtle text-xs">
+                      {round(Number(n.calories) * Number(n.servings))} kcal · P{" "}
+                      {round(Number(n.protein) * Number(n.servings))} · C{" "}
+                      {round(Number(n.carbs) * Number(n.servings))} · F{" "}
+                      {round(Number(n.fat) * Number(n.servings))}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <input
+                      className="field"
+                style={{ width: 72 }}
+                      aria-label={`Servings for ${n.name}`}
+                      type="number"
+                      min="0.25"
+                      step="0.25"
+                      defaultValue={n.servings}
+                      onBlur={async (e) => {
+                        const servings = Number(e.target.value);
+                        if (servings > 0 && servings !== Number(n.servings)) {
+                          const { error } = await supabase
+                            .from("nutrition_logs")
+                            .update({ servings })
+                            .eq("id", n.id);
+                          if (error) toast.error("Could not update.");
+                          else await refresh();
+                        }
+                      }}
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Delete ${n.name}`}
+                      onClick={async () => {
+                        const { error } = await supabase
+                          .from("nutrition_logs")
+                          .delete()
+                          .eq("id", n.id);
+                        if (error) toast.error("Could not delete.");
+                        else await refresh();
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <input
-                className="field w-20"
-                aria-label={`Servings for ${n.name}`}
-                type="number"
-                min="0.25"
-                step="0.25"
-                defaultValue={n.servings}
-                onBlur={async (e) => {
-                  const servings = Number(e.target.value);
-                  if (servings > 0 && servings !== Number(n.servings)) {
-                    const { error } = await supabase
-                      .from("nutrition_logs")
-                      .update({ servings })
-                      .eq("id", n.id);
-                    if (error) toast.error("Could not update.");
-                    else await refresh();
-                  }
-                }}
-              />
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={`Delete ${n.name}`}
-                onClick={async () => {
-                  const { error } = await supabase.from("nutrition_logs").delete().eq("id", n.id);
-                  if (error) toast.error("Could not delete.");
-                  else await refresh();
-                }}
-              >
-                <Trash2 />
-              </Button>
-            </div>
-          </div>
-        ))
+          );
+        })
       )}
     </section>
   );
@@ -623,7 +678,7 @@ export function BarcodeLog({
     }
     const { error } = await supabase.from("nutrition_logs").insert({
       user_id: u.id,
-      name: `${product.name} (${grams} g)`,
+      name: tagMeal(defaultMeal(), `${product.name} (${grams} g)`),
       calories: Math.round(n(product.calories) * k),
       protein: Math.round(n(product.protein) * k),
       carbs: Math.round(n(product.carbs) * k),
