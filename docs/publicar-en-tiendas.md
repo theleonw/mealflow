@@ -15,7 +15,7 @@ Esta guía es para ti, sin conocimientos técnicos. La parte de código ya está
 ## Paso 0. Antes de empezar (una vez)
 
 1. **Publica la web en Lovable** después de unir el PR de "tiendas". La app del teléfono usa el sitio publicado para el Chef IA, el escáner de fotos y el borrado de cuenta, así que el sitio tiene que tener los cambios nuevos.
-2. **Anota la dirección publicada** de tu web (por ejemplo `https://mealflow.lovable.app` o tu dominio propio). En GitHub ve a tu repositorio > **Settings** > **Secrets and variables** > **Actions** > pestaña **Variables** > **New repository variable**: nombre `NATIVE_API_ORIGIN`, valor esa dirección. Si no la pones, la app usa la dirección de vista previa de Lovable que ya tenía.
+2. **Anota la dirección publicada** de tu web (hoy es `https://screenshot-to-soul-5758.lovable.app`, que ya viene puesta por defecto en la app). En GitHub ve a tu repositorio > **Settings** > **Secrets and variables** > **Actions** > pestaña **Variables** > **New repository variable**: nombre `NATIVE_API_ORIGIN`, valor esa dirección. Si no la pones, la app usa la dirección de vista previa de Lovable que ya tenía.
 3. **Completa tus datos legales**: en `src/lib/legal.ts` hay dos campos vacíos, `LEGAL_OWNER` (tu nombre o el de tu empresa) y `LEGAL_CONTACT_EMAIL` (un correo de soporte). Puedes pedírselo a Lovable: "pon mi nombre X y mi correo Y en src/lib/legal.ts". Las tiendas exigen un contacto real.
 4. Tus enlaces legales para las fichas de las tiendas serán `<tu dirección>/privacy` y `<tu dirección>/terms`.
 
