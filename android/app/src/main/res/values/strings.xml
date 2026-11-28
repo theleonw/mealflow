@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MealFlow</string>
+    <string name="title_activity_main">MealFlow</string>
+    <string name="package_name">app.mealflow.mobile</string>
+    <string name="custom_url_scheme">app.mealflow.mobile</string>
+</resources>

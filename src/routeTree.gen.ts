@@ -16,11 +16,14 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FoodScannerRouteImport } from './routes/food-scanner'
 import { Route as GroceryListRouteImport } from './routes/grocery-list'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealPlannerRouteImport } from './routes/meal-planner'
 import { Route as MealPrepRouteImport } from './routes/meal-prep'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NutritionRouteImport } from './routes/nutrition'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PantryRouteImport } from './routes/pantry'
+import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as ProfileRouteImport } from './routes/profile'
 
 const IndexRoute = IndexRouteImport.update({
@@ -58,6 +61,11 @@ const GroceryListRoute = GroceryListRouteImport.update({
   path: '/grocery-list',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MealPlannerRoute = MealPlannerRouteImport.update({
   id: '/meal-planner',
   path: '/meal-planner',
@@ -78,9 +86,19 @@ const NutritionRoute = NutritionRouteImport.update({
   path: '/nutrition',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PantryRoute = PantryRouteImport.update({
   id: '/pantry',
   path: '/pantry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -97,11 +115,14 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
+  '/login': typeof LoginRoute
   '/meal-planner': typeof MealPlannerRoute
   '/meal-prep': typeof MealPrepRoute
   '/notifications': typeof NotificationsRoute
   '/nutrition': typeof NutritionRoute
+  '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
+  '/premium': typeof PremiumRoute
   '/profile': typeof ProfileRoute
 }
 export interface FileRoutesByTo {
@@ -112,11 +133,14 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
+  '/login': typeof LoginRoute
   '/meal-planner': typeof MealPlannerRoute
   '/meal-prep': typeof MealPrepRoute
   '/notifications': typeof NotificationsRoute
   '/nutrition': typeof NutritionRoute
+  '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
+  '/premium': typeof PremiumRoute
   '/profile': typeof ProfileRoute
 }
 export interface FileRoutesById {
@@ -128,11 +152,14 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
+  '/login': typeof LoginRoute
   '/meal-planner': typeof MealPlannerRoute
   '/meal-prep': typeof MealPrepRoute
   '/notifications': typeof NotificationsRoute
   '/nutrition': typeof NutritionRoute
+  '/onboarding': typeof OnboardingRoute
   '/pantry': typeof PantryRoute
+  '/premium': typeof PremiumRoute
   '/profile': typeof ProfileRoute
 }
 export interface FileRouteTypes {
@@ -145,11 +172,14 @@ export interface FileRouteTypes {
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
+    | '/login'
     | '/meal-planner'
     | '/meal-prep'
     | '/notifications'
     | '/nutrition'
+    | '/onboarding'
     | '/pantry'
+    | '/premium'
     | '/profile'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -160,11 +190,14 @@ export interface FileRouteTypes {
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
+    | '/login'
     | '/meal-planner'
     | '/meal-prep'
     | '/notifications'
     | '/nutrition'
+    | '/onboarding'
     | '/pantry'
+    | '/premium'
     | '/profile'
   id:
     | '__root__'
@@ -175,11 +208,14 @@ export interface FileRouteTypes {
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
+    | '/login'
     | '/meal-planner'
     | '/meal-prep'
     | '/notifications'
     | '/nutrition'
+    | '/onboarding'
     | '/pantry'
+    | '/premium'
     | '/profile'
   fileRoutesById: FileRoutesById
 }
@@ -191,11 +227,14 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   FoodScannerRoute: typeof FoodScannerRoute
   GroceryListRoute: typeof GroceryListRoute
+  LoginRoute: typeof LoginRoute
   MealPlannerRoute: typeof MealPlannerRoute
   MealPrepRoute: typeof MealPrepRoute
   NotificationsRoute: typeof NotificationsRoute
   NutritionRoute: typeof NutritionRoute
+  OnboardingRoute: typeof OnboardingRoute
   PantryRoute: typeof PantryRoute
+  PremiumRoute: typeof PremiumRoute
   ProfileRoute: typeof ProfileRoute
 }
 
@@ -250,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroceryListRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meal-planner': {
       id: '/meal-planner'
       path: '/meal-planner'
@@ -278,11 +324,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NutritionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pantry': {
       id: '/pantry'
       path: '/pantry'
       fullPath: '/pantry'
       preLoaderRoute: typeof PantryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -303,11 +363,14 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   FoodScannerRoute: FoodScannerRoute,
   GroceryListRoute: GroceryListRoute,
+  LoginRoute: LoginRoute,
   MealPlannerRoute: MealPlannerRoute,
   MealPrepRoute: MealPrepRoute,
   NotificationsRoute: NotificationsRoute,
   NutritionRoute: NutritionRoute,
+  OnboardingRoute: OnboardingRoute,
   PantryRoute: PantryRoute,
+  PremiumRoute: PremiumRoute,
   ProfileRoute: ProfileRoute,
 }
 export const routeTree = rootRouteImport
