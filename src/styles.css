@@ -336,4 +336,8 @@ h1,h2,h3 { font-family: var(--font-display); letter-spacing: 0; }
 .premium-row:last-child { border-bottom:0; }
 .premium-row > span:not(:first-child) { display:flex; justify-content:center; }
 .premium-head { font-size:12px; font-weight:700; color:var(--muted-foreground); text-transform:uppercase; padding-top:0; }
+.filter-chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+.filter-chips::-webkit-scrollbar { display:none; }
+.filter-chips button { flex-shrink:0; height:36px; padding:0 14px; border-radius:99px; border:1px solid var(--border); background:var(--card); font-size:13px; font-weight:500; }
+.filter-chips button.selected { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; } }
