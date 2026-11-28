@@ -15,6 +15,8 @@ import {
 } from "@/lib/health";
 import { useMealFlow } from "./mealflow-provider";
 
+import { t } from "@/lib/i18n";
+import { nativePlatform } from "@/lib/native";
 export function useHealthEntries(): HealthEntry[] {
   const { nutrition, water } = useMealFlow();
   return [
@@ -61,26 +63,26 @@ export function HealthLink() {
         disconnectHealth();
         setOn(false);
         setToday(null);
-        toast(`MealFlow ya no enviará datos a ${name}.`);
+        toast(t("MealFlow will no longer send data to {name}.", { name }));
         return;
       }
       const result = await connectHealth(entries);
       if (result === "connected") {
         setOn(true);
         setToday(await readTodayActivity());
-        toast.success(`Conectado con ${name}`);
+        toast.success(t("Connected to {name}", { name }));
       } else if (result === "unavailable") {
         toast.error(
-          name === "Apple Salud"
-            ? "Apple Salud no está disponible en este dispositivo."
-            : "Instala Health Connect desde Google Play y vuelve a intentarlo.",
+          nativePlatform() === "ios"
+            ? t("Apple Health is not available on this device.")
+            : t("Install Health Connect from Google Play and try again."),
         );
       } else {
-        toast.error(`Permite el acceso en ${name} para conectar MealFlow.`);
+        toast.error(t("Allow access in {name} to connect MealFlow.", { name }));
         await openHealthSettings().catch(() => undefined);
       }
     } catch {
-      toast.error(`No pudimos conectar con ${name}.`);
+      toast.error(t("We could not connect to {name}.", { name }));
     } finally {
       setBusy(false);
     }
@@ -103,27 +105,27 @@ export function HealthLink() {
             {name}
           </strong>
           <span className="subtle block mt-1">
-            Lee tus pasos, calorías activas y peso. Envía las comidas y el agua que registras.
+            {t("Reads your steps, active calories and weight. Sends the meals and water you log.")}
           </span>
         </span>
         <Switch
           checked={on}
           disabled={busy}
           onCheckedChange={(v) => void toggle(v)}
-          aria-label={`Conectar con ${name}`}
+          aria-label={t("Connect to {name}", { name })}
         />
       </label>
       {on && today && (
         <div className="grid gap-2 mt-4">
-          {stat(<Footprints size={16} />, "Pasos hoy", today.steps?.toLocaleString() ?? "—")}
+          {stat(<Footprints size={16} />, t("Steps today"), today.steps?.toLocaleString() ?? "—")}
           {stat(
             <Flame size={16} />,
-            "Calorías activas hoy",
+            t("Active calories today"),
             today.activeCalories != null ? `${today.activeCalories} kcal` : "—",
           )}
           {stat(
             <Scale size={16} />,
-            "Último peso",
+            t("Latest weight"),
             today.weightKg != null ? `${today.weightKg} kg` : "—",
           )}
         </div>

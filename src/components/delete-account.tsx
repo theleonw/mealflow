@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteAccount } from "@/lib/account.functions";
 import { cancelAllReminders } from "@/lib/reminders";
 
+import { t } from "@/lib/i18n";
 /** In-app account deletion, required by the App Store and Google Play. */
 export function DeleteAccount() {
   const remove = useServerFn(deleteAccount);
@@ -41,10 +42,10 @@ export function DeleteAccount() {
         /* storage unavailable */
       }
       await supabase.auth.signOut({ scope: "local" });
-      toast.success("Tu cuenta y tus datos fueron eliminados.");
+      toast.success(t("Your account and your data were deleted."));
       await navigate({ to: "/", replace: true });
     } catch {
-      toast.error("No pudimos eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.");
+      toast.error(t("We could not delete your account. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -52,29 +53,30 @@ export function DeleteAccount() {
 
   return (
     <div className="mt-10 border-t border-border pt-6">
-      <h2 className="section-title">Eliminar cuenta</h2>
+      <h2 className="section-title">{t("Delete account")}</h2>
       <p className="subtle mt-2 mb-4">
-        Borra para siempre tu cuenta, tu plan, tu despensa, tus listas, tus registros y tus recetas.
-        No se puede deshacer. Si tienes una suscripción, cancélala también en la tienda de tu
-        teléfono.
+        {t(
+          "Permanently deletes your account, plan, pantry, lists, logs and recipes. This cannot be undone. If you have a subscription, also cancel it in your phone's store.",
+        )}
       </p>
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="outline" className="text-destructive" disabled={busy}>
             <Trash2 />
-            Eliminar mi cuenta
+            {t("Delete my account")}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar tu cuenta para siempre?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete your account forever?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Borraremos tu cuenta y todos tus datos de MealFlow de inmediato. Esta acción no se
-              puede deshacer.
+              {t(
+                "We will delete your account and all your MealFlow data right away. This cannot be undone.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={busy}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -83,7 +85,8 @@ export function DeleteAccount() {
                 void confirm();
               }}
             >
-              {busy ? <LoaderCircle className="animate-spin" /> : null}Sí, eliminar
+              {busy ? <LoaderCircle className="animate-spin" /> : null}
+              {t("Yes, delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,3 +1,4 @@
+import { tk } from "@/lib/i18n";
 import type { User } from "@supabase/supabase-js";
 
 // Premium status is read from app_metadata, which only the server (service role) can write.
@@ -11,32 +12,32 @@ export function isPremium(user: User | null | undefined, now = new Date()) {
 export const premiumPlans = [
   {
     id: "monthly",
-    name: "Monthly",
+    name: tk("Monthly"),
     price: 14900,
     currency: "COP",
     period: "month",
-    note: "Cancel anytime",
+    note: tk("Cancel anytime"),
   },
   {
     id: "yearly",
-    name: "Yearly",
+    name: tk("Yearly"),
     price: 119900,
     currency: "COP",
     period: "year",
-    note: "Save 33% vs monthly",
+    note: tk("Save 33% vs monthly"),
   },
 ] as const;
 
 export const FREE_AI_DAILY = 5;
 
 export const premiumFeatures: { title: string; free: boolean | string }[] = [
-  { title: "Nutrition plan from the survey", free: true },
-  { title: "Pantry, grocery list and budget tracking", free: true },
-  { title: "Barcode scanner and 30+ recipes", free: true },
-  { title: "AI Chef", free: `${FREE_AI_DAILY}/day` },
-  { title: "Automatic weekly meal plan for your macros and budget", free: false },
-  { title: "Weekly check-ins that adapt your calories", free: false },
-  { title: "Family mode: shared budget and everyone's allergies", free: false },
+  { title: tk("Nutrition plan from the survey"), free: true },
+  { title: tk("Pantry, grocery list and budget tracking"), free: true },
+  { title: tk("Barcode scanner and 60+ recipes"), free: true },
+  { title: tk("AI Chef"), free: `${FREE_AI_DAILY}/day` },
+  { title: tk("Automatic weekly meal plan for your macros and budget"), free: false },
+  { title: tk("Weekly check-ins that adapt your calories"), free: false },
+  { title: tk("Family mode: shared budget and everyone's allergies"), free: false },
 ];
 
 // Set to true once the payment provider is connected.

@@ -12,6 +12,7 @@ import {
 } from "@/lib/reminders";
 import { useMealFlow } from "./mealflow-provider";
 
+import { t } from "@/lib/i18n";
 /** Reminder switches for the phone. Only shown inside the iOS/Android app. */
 export function PhoneReminders() {
   const { pantry } = useMealFlow();
@@ -24,15 +25,15 @@ export function PhoneReminders() {
     setBusy(true);
     try {
       if (on && !(await ensureNotificationPermission())) {
-        toast.error("Activa las notificaciones de MealFlow en los ajustes del teléfono.");
+        toast.error(t("Turn on MealFlow notifications in your phone settings."));
         return;
       }
       const next = { ...settings, [key]: on };
       await applyReminders(next, pantry);
       setSettings(next);
-      toast.success(on ? "Recordatorio activado" : "Recordatorio desactivado");
+      toast.success(on ? t("Reminder on") : t("Reminder off"));
     } catch {
-      toast.error("No pudimos programar el recordatorio.");
+      toast.error(t("We could not schedule the reminder."));
     } finally {
       setBusy(false);
     }
@@ -42,23 +43,23 @@ export function PhoneReminders() {
     <div className="stat-card mb-6">
       <h2 className="section-title flex items-center gap-2">
         <BellRing className="text-primary" size={18} />
-        Recordatorios en tu teléfono
+        {t("Reminders on your phone")}
       </h2>
       <p className="subtle mt-1 mb-4">
-        Llegan aunque la app esté cerrada. Puedes apagarlos cuando quieras.
+        {t("They arrive even when the app is closed. Turn them off anytime.")}
       </p>
       <div className="grid gap-4">
         {REMINDER_OPTIONS.map((option) => (
           <label key={option.key} className="flex items-center justify-between gap-4">
             <span>
-              <strong className="text-sm">{option.title}</strong>
-              <span className="subtle block">{option.detail}</span>
+              <strong className="text-sm">{t(option.title)}</strong>
+              <span className="subtle block">{t(option.detail)}</span>
             </span>
             <Switch
               checked={settings[option.key]}
               disabled={busy}
               onCheckedChange={(on) => void toggle(option.key, on)}
-              aria-label={option.title}
+              aria-label={t(option.title)}
             />
           </label>
         ))}

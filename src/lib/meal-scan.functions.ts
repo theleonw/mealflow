@@ -70,6 +70,7 @@ export const scanMealPhoto = createServerFn({ method: "POST" })
           .max(3_000_000),
         hint: z.string().max(200).optional(),
         mode: z.enum(["meal", "fridge"]).default("meal"),
+        lang: z.enum(["en", "es"]).optional(),
       })
       .parse(input),
   )
@@ -112,7 +113,7 @@ export const scanMealPhoto = createServerFn({ method: "POST" })
       const { generateResponse } = await import("@lovable.dev/ai-gateway");
       const result = await generateResponse({
         model: "openai/gpt-6-astra",
-        instructions: `${data.mode === "fridge" ? FRIDGE_PROMPT : PROMPT}\nUser allergies: ${JSON.stringify(allergies)}.`,
+        instructions: `${data.mode === "fridge" ? FRIDGE_PROMPT : PROMPT}\nUser allergies: ${JSON.stringify(allergies)}.${data.lang === "es" ? "\nWrite title, item names and notes in Latin American Spanish. Keep the JSON keys and confidence values in English." : ""}`,
         input: [
           {
             role: "user",

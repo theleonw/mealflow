@@ -21,8 +21,20 @@ export function isDark() {
   return typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 }
 export function setDark(dark: boolean) {
+  setTheme(dark ? "dark" : "light");
+}
+
+export type Theme = "light" | "dark" | "system";
+export function getTheme(): Theme {
+  const t = read(THEME_KEY);
+  return t === "dark" || t === "system" ? t : "light";
+}
+/** Light, dark, or follow the phone. */
+export function setTheme(theme: Theme) {
+  write(THEME_KEY, theme);
+  const dark =
+    theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  write(THEME_KEY, dark ? "dark" : "light");
 }
 
 export function introSeen() {
@@ -45,4 +57,4 @@ export function replayIntro() {
  * Runs in <head> before the first paint, so returning visitors never see a flash of the
  * intro or of the light theme.
  */
-export const bootScript = `try{var d=document.documentElement;if(localStorage.getItem("${INTRO_KEY}")==="1")d.classList.add("intro-seen");var t=localStorage.getItem("${THEME_KEY}");if(t==="dark")d.classList.add("dark");}catch(e){}`;
+export const bootScript = `try{var d=document.documentElement;if(localStorage.getItem("${INTRO_KEY}")==="1")d.classList.add("intro-seen");var t=localStorage.getItem("${THEME_KEY}");if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");}catch(e){}`;

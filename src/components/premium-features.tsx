@@ -30,6 +30,7 @@ import { todayKey } from "@/lib/mealflow";
 import { useMealFlow } from "./mealflow-provider";
 import { useAllRecipes } from "./food-features";
 
+import { t } from "@/lib/i18n";
 function Locked({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="stat-card flex flex-wrap items-center gap-4">
@@ -41,7 +42,7 @@ function Locked({ title, children }: { title: string; children: ReactNode }) {
         <p className="subtle mt-0.5">{children}</p>
       </div>
       <Button asChild variant="outline">
-        <Link to="/premium">See Premium</Link>
+        <Link to="/premium">{t("See Premium")}</Link>
       </Button>
     </div>
   );
@@ -55,10 +56,12 @@ function NeedsPlan({ title }: { title: string }) {
       </span>
       <div className="flex-1 min-w-48">
         <p className="font-semibold">{title}</p>
-        <p className="subtle mt-0.5">Answer the nutrition survey first so we know your targets.</p>
+        <p className="subtle mt-0.5">
+          {t("Answer the nutrition survey first so we know your targets.")}
+        </p>
       </div>
       <Button asChild>
-        <Link to="/onboarding">Start the survey</Link>
+        <Link to="/onboarding">{t("Start the survey")}</Link>
       </Button>
     </div>
   );
@@ -99,7 +102,9 @@ export function WeekPlanner({ day }: { day: string }) {
     });
     if (!plan.length) {
       setBusy(false);
-      toast.error("No recipes match all your allergies and diet yet. Try relaxing your dislikes.");
+      toast.error(
+        t("No recipes match all your allergies and diet yet. Try relaxing your dislikes."),
+      );
       return;
     }
     const end = addDays(start, 6);
@@ -122,21 +127,21 @@ export function WeekPlanner({ day }: { day: string }) {
         );
     setBusy(false);
     if (ins.error) {
-      toast.error("Could not save your week. Please try again.");
+      toast.error(t("Could not save your week. Please try again."));
       return;
     }
     await refresh();
-    toast.success("Your week is planned. Next: build the shopping list.");
+    toast.success(t("Your week is planned. Next: build the shopping list."));
   }
 
   if (!user) return null;
   if (!hasPremiumAccess(user))
     return (
-      <Locked title="Plan my week automatically">
-        Premium builds 7 days of meals that hit your calories and protein within your budget.
+      <Locked title={t("Plan my week automatically")}>
+        {t("Premium builds 7 days of meals that hit your calories and protein within your budget.")}
       </Locked>
     );
-  if (!stored) return <NeedsPlan title="Plan my week automatically" />;
+  if (!stored) return <NeedsPlan title={t("Plan my week automatically")} />;
 
   const pct = (v: number, t: number) => Math.min(100, Math.round((v / Math.max(1, t)) * 100));
   return (
@@ -144,28 +149,28 @@ export function WeekPlanner({ day }: { day: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold flex items-center gap-2">
-            <Wand2 size={18} className="text-primary" /> Your week, planned for you
+            <Wand2 size={18} className="text-primary" /> {t("Your week, planned for you")}
           </p>
           <p className="subtle mt-0.5">
-            {stored.plan.calories} kcal · {stored.plan.protein} g protein ·{" "}
-            {stored.answers.budgetLevel} budget
-            {household.length ? ` · ${household.length + 1} people` : ""}
+            {stored.plan.calories} {t("kcal ·")} {stored.plan.protein} {t("g protein ·")}{" "}
+            {t(`${stored.answers.budgetLevel} budget`)}
+            {household.length ? ` · ${t("{n} people", { n: household.length + 1 })}` : ""}
           </p>
         </div>
         <Button disabled={busy} onClick={() => void generate()} className="gap-2">
           <RefreshCw size={16} className={busy ? "animate-spin" : ""} />
           {busy
-            ? "Planning…"
+            ? t("Planning…")
             : meals.some((m) => m.meal_date >= todayKey())
-              ? "Re-plan next 7 days"
-              : "Plan next 7 days"}
+              ? t("Re-plan next 7 days")
+              : t("Plan next 7 days")}
         </Button>
       </div>
       {dayMeals.length > 0 && (
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
             <div className="flex justify-between">
-              <span className="subtle">Calories this day</span>
+              <span className="subtle">{t("Calories this day")}</span>
               <strong>
                 {Math.round(totals.calories)} / {target}
               </strong>
@@ -179,7 +184,7 @@ export function WeekPlanner({ day }: { day: string }) {
           </div>
           <div>
             <div className="flex justify-between">
-              <span className="subtle">Protein</span>
+              <span className="subtle">{t("Protein")}</span>
               <strong>
                 {Math.round(totals.protein)} / {proteinTarget} g
               </strong>
@@ -213,11 +218,11 @@ export function CheckInCard() {
   if (!user) return null;
   if (!hasPremiumAccess(user))
     return (
-      <Locked title="Weekly check-ins">
-        Premium adjusts your calories every week from your weigh-ins and food log.
+      <Locked title={t("Weekly check-ins")}>
+        {t("Premium adjusts your calories every week from your weigh-ins and food log.")}
       </Locked>
     );
-  if (!stored) return <NeedsPlan title="Weekly check-ins" />;
+  if (!stored) return <NeedsPlan title={t("Weekly check-ins")} />;
 
   const a = stored.answers;
   const goalRate = a.goal === "lose" ? -a.rate : a.goal === "gain" ? a.rate : 0;
@@ -230,7 +235,7 @@ export function CheckInCard() {
     if (!requireUser()) return;
     const kg = Number(new FormData(e.currentTarget).get("kg"));
     if (!(kg >= 30 && kg <= 350)) {
-      toast.error("Enter your weight in kg.");
+      toast.error(t("Enter your weight in kg."));
       return;
     }
     setBusy(true);
@@ -238,11 +243,11 @@ export function CheckInCard() {
       data: { weight_log: upsertWeight(log, { date: todayKey(), kg }) },
     });
     setBusy(false);
-    if (error) toast.error("Could not save your weight.");
+    if (error) toast.error(t("Could not save your weight."));
     else {
       (e.target as HTMLFormElement).reset();
       await refresh();
-      toast.success("Weight logged");
+      toast.success(t("Weight logged"));
     }
   }
 
@@ -259,10 +264,10 @@ export function CheckInCard() {
     };
     const error = await savePlan(u, next);
     setBusy(false);
-    if (error) toast.error("Could not update your targets.");
+    if (error) toast.error(t("Could not update your targets."));
     else {
       await refresh();
-      toast.success(`New target: ${next.plan.calories} kcal`);
+      toast.success(t("New target: {n} kcal", { n: next.plan.calories }));
     }
   }
 
@@ -271,11 +276,11 @@ export function CheckInCard() {
     <section className="stat-card mb-8 grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="font-semibold flex items-center gap-2">
-          <Scale size={18} className="text-primary" /> Weekly check-in
+          <Scale size={18} className="text-primary" /> {t("Weekly check-in")}
         </p>
         {last && (
           <span className="subtle">
-            Last: {last.kg} kg · {last.date}
+            {t("Last:")} {last.kg} {t("kg ·")} {last.date}
           </span>
         )}
       </div>
@@ -287,56 +292,70 @@ export function CheckInCard() {
           step="0.1"
           min="30"
           max="350"
-          placeholder="Today's weight (kg)"
+          placeholder={t("Today's weight (kg)")}
           className="field flex-1 min-w-0"
           required
         />
-        <Button disabled={busy}>Log</Button>
+        <Button disabled={busy}>{t("Log")}</Button>
       </form>
       {!result.enoughData ? (
         <p className="subtle">
-          {result.reason} Weigh yourself each morning, and log your meals, for the most accurate
-          adjustment.
+          {result.reason}{" "}
+          {t("Weigh yourself each morning, and log your meals, for the most accurate adjustment.")}
         </p>
       ) : (
         <div className="grid gap-3">
           <div className="grid grid-cols-3 gap-2 text-sm">
             <div>
-              <span className="subtle block">Trend weight</span>
-              <strong>{result.trendKg} kg</strong>
+              <span className="subtle block">{t("Trend weight")}</span>
+              <strong>
+                {result.trendKg} {t("kg")}
+              </strong>
             </div>
             <div>
-              <span className="subtle block">Per week</span>
+              <span className="subtle block">{t("Per week")}</span>
               <strong className="flex items-center gap-1">
                 {(result.weeklyChangeKg ?? 0) <= 0 ? (
                   <TrendingDown size={14} />
                 ) : (
                   <TrendingUp size={14} />
                 )}
-                {result.weeklyChangeKg} kg
+                {result.weeklyChangeKg} {t("kg")}
               </strong>
             </div>
             <div>
-              <span className="subtle block">Expenditure</span>
+              <span className="subtle block">{t("Expenditure")}</span>
               <strong>{result.expenditure ? `${result.expenditure} kcal` : "—"}</strong>
             </div>
           </div>
           <p className="text-sm">
             {diff === 0
-              ? "You are on track. Keep your current target."
-              : `We suggest ${result.suggestedCalories} kcal a day (${diff > 0 ? "+" : ""}${diff}) to stay on your goal of ${goalRate === 0 ? "maintaining" : `${Math.abs(goalRate)} kg per week`}.`}
-            {result.method === "rate" && " Log your meals for a more precise estimate."}
+              ? t("You are on track. Keep your current target.")
+              : goalRate === 0
+                ? t("We suggest {kcal} kcal a day ({diff}) to keep your weight.", {
+                    kcal: result.suggestedCalories ?? "",
+                    diff: `${diff > 0 ? "+" : ""}${diff}`,
+                  })
+                : t(
+                    "We suggest {kcal} kcal a day ({diff}) to stay on your goal of {rate} kg per week.",
+                    {
+                      kcal: result.suggestedCalories ?? "",
+                      diff: `${diff > 0 ? "+" : ""}${diff}`,
+                      rate: Math.abs(goalRate),
+                    },
+                  )}
+            {result.method === "rate" && t(" Log your meals for a more precise estimate.")}
           </p>
           {diff !== 0 && (
             <Button disabled={busy} onClick={() => void apply()}>
-              Apply new targets
+              {t("Apply new targets")}
             </Button>
           )}
         </div>
       )}
       {preferences && (
         <p className="subtle text-xs">
-          Current target: {stored.plan.calories} kcal · P {stored.plan.protein} g · C{" "}
+          {t("Current target:")} {stored.plan.calories} {t("kcal · P")} {stored.plan.protein} g · C{" "}
           {stored.plan.carbs} g · F {stored.plan.fat} g
         </p>
       )}
@@ -352,8 +371,8 @@ export function HouseholdCard() {
   if (!user) return null;
   if (!hasPremiumAccess(user))
     return (
-      <Locked title="Family mode">
-        Premium plans for everyone at home: one budget, everyone's allergies.
+      <Locked title={t("Family mode")}>
+        {t("Premium plans for everyone at home: one budget, everyone's allergies.")}
       </Locked>
     );
 
@@ -362,7 +381,7 @@ export function HouseholdCard() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ data: { household: next } });
     setBusy(false);
-    if (error) toast.error("Could not update your household.");
+    if (error) toast.error(t("Could not update your household."));
     else await refresh();
   }
   async function add(e: FormEvent<HTMLFormElement>) {
@@ -376,18 +395,22 @@ export function HouseholdCard() {
       .filter(Boolean);
     (e.target as HTMLFormElement).reset();
     await save([...members, { id: crypto.randomUUID(), name, allergies }]);
-    toast.success(`${name} added. Their allergies now apply to every plan.`);
+    toast.success(t("{name} added. Their allergies now apply to every plan.", { name }));
   }
 
   return (
     <section className="stat-card mb-8 grid gap-4">
       <div>
         <p className="font-semibold flex items-center gap-2">
-          <Users size={18} className="text-primary" /> Family mode
+          <Users size={18} className="text-primary" /> {t("Family mode")}
         </p>
         <p className="subtle mt-0.5">
-          Everyone's allergies are excluded from recipes, plans and the AI Chef. The shopping list
-          is sized for {members.length + 1} {members.length ? "people" : "person"}.
+          {t(
+            members.length
+              ? "Everyone's allergies are excluded from recipes, plans and the AI Chef. The shopping list is sized for {n} people."
+              : "Everyone's allergies are excluded from recipes, plans and the AI Chef. The shopping list is sized for 1 person.",
+            { n: members.length + 1 },
+          )}
         </p>
       </div>
       {members.map((m) => (
@@ -395,13 +418,15 @@ export function HouseholdCard() {
           <div>
             <strong>{m.name}</strong>
             <p className="subtle">
-              {m.allergies.length ? `Allergies: ${m.allergies.join(", ")}` : "No allergies"}
+              {m.allergies.length
+                ? t("Allergies: {list}", { list: m.allergies.map((a) => t(a)).join(", ") })
+                : t("No allergies")}
             </p>
           </div>
           <Button
             size="icon"
             variant="ghost"
-            aria-label={`Remove ${m.name}`}
+            aria-label={t("Remove {name}", { name: m.name })}
             disabled={busy}
             onClick={() => void save(members.filter((x) => x.id !== m.id))}
           >
@@ -411,9 +436,13 @@ export function HouseholdCard() {
       ))}
       {members.length < 8 && (
         <form onSubmit={add} className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2">
-          <input name="name" className="field" placeholder="Name" maxLength={30} required />
-          <input name="allergies" className="field" placeholder="Allergies, separated by commas" />
-          <Button disabled={busy}>Add</Button>
+          <input name="name" className="field" placeholder={t("Name")} maxLength={30} required />
+          <input
+            name="allergies"
+            className="field"
+            placeholder={t("Allergies, separated by commas")}
+          />
+          <Button disabled={busy}>{t("Add")}</Button>
         </form>
       )}
     </section>

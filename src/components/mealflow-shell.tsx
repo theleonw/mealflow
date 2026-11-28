@@ -11,6 +11,8 @@ import {
   UtensilsCrossed,
   Compass,
   UserRound,
+  Settings as SettingsIcon,
+  Globe,
   Leaf,
   Bell,
   Sparkles,
@@ -29,8 +31,10 @@ import { useMealFlow } from "./mealflow-provider";
 import { IntroVideo } from "./intro-video";
 import { isPremium } from "@/lib/premium";
 import { isDark, setDark as saveDark, replayIntro } from "@/lib/appearance";
+import { getLang, setLang } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n";
 export const navigation = [
   { name: "Home", path: "/", icon: Home, group: "Today" },
   { name: "Tracker", path: "/tracker", icon: ChartNoAxesCombined, group: "Today" },
@@ -44,6 +48,7 @@ export const navigation = [
   { name: "Discover", path: "/discover", icon: Compass, group: "Cook & discover" },
   { name: "Notifications", path: "/notifications", icon: Bell, group: "You" },
   { name: "Profile", path: "/profile", icon: UserRound, group: "You" },
+  { name: "Settings", path: "/settings", icon: SettingsIcon, group: "You" },
 ] as const;
 const groups = ["Today", "Plan", "Cook & discover", "You"] as const;
 /** Pages that draw their own full screen, without the menu. */
@@ -56,7 +61,8 @@ function Brand({ onClick }: { onClick?: () => void }) {
         <Leaf size={19} />
       </span>
       <span>
-        mealflow<span className="text-fresh">.</span>
+        {t("mealflow")}
+        <span className="text-fresh">.</span>
       </span>
     </Link>
   );
@@ -70,8 +76,9 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
     [intro, setIntro] = useState(0);
   useEffect(() => setDark(isDark()), []);
   useEffect(() => setMenu(false), [path]);
-  const title = navigation.find((n) => n.path === path)?.name || "MealFlow";
-  const plan = user ? (isPremium(user) ? "Premium" : "Free plan") : "Guest";
+  const current = navigation.find((n) => n.path === path)?.name;
+  const title = current ? t(current) : "MealFlow";
+  const plan = user ? (isPremium(user) ? "Premium" : t("Free plan")) : t("Guest");
   const initial = user?.email?.slice(0, 1).toUpperCase() || "M";
   const toggleDark = () => {
     saveDark(!dark);
@@ -80,10 +87,10 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
   const close = () => setMenu(false);
 
   const nav = (
-    <nav className="nav-groups" aria-label="Sections">
+    <nav className="nav-groups" aria-label={t("Sections")}>
       {groups.map((g) => (
         <div key={g} className="nav-group">
-          <div className="nav-label">{g}</div>
+          <div className="nav-label">{t(g)}</div>
           {navigation
             .filter((n) => n.group === g)
             .map((n) => (
@@ -96,7 +103,7 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
                 <span className="nav-icon">
                   <n.icon />
                 </span>
-                <span>{n.name}</span>
+                <span>{t(n.name)}</span>
                 {n.name === "AI Chef" && <Sparkles className="ml-auto text-fresh" />}
               </Link>
             ))}
@@ -109,7 +116,7 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
       <span className="nav-avatar">{initial}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold truncate">
-          {user ? (user.email ?? "Your account") : "Welcome, food lover"}
+          {user ? (user.email ?? t("Your account")) : t("Welcome, food lover")}
         </span>
         <span className="block subtle text-xs">{plan}</span>
       </span>
@@ -120,8 +127,8 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
     <Link to="/premium" className="nav-premium" onClick={close}>
       <Crown size={18} />
       <span className="flex-1">
-        <strong className="block text-sm">MealFlow Premium</strong>
-        <span className="text-xs opacity-80">Plans for the whole family</span>
+        <strong className="block text-sm">{t("MealFlow Premium")}</strong>
+        <span className="text-xs opacity-80">{t("Plans for the whole family")}</span>
       </span>
       <ChevronRight size={16} />
     </Link>
@@ -154,7 +161,7 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
               variant="ghost"
               size="icon"
               className="mobile-menu"
-              aria-label="Open menu"
+              aria-label={t("Open menu")}
               aria-expanded={menu}
               onClick={() => setMenu(true)}
             >
@@ -169,8 +176,8 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              title={dark ? "Light appearance" : "Dark appearance"}
-              aria-label="Change appearance"
+              title={dark ? t("Light appearance") : t("Dark appearance")}
+              aria-label={t("Change appearance")}
               onClick={toggleDark}
             >
               {dark ? <Sun /> : <Moon />}
@@ -179,14 +186,14 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
               variant="ghost"
               size="icon"
               asChild
-              title="Notifications"
+              title={t("Notifications")}
               className="topbar-bell"
             >
-              <Link to="/notifications" aria-label="Notifications">
+              <Link to="/notifications" aria-label={t("Notifications")}>
                 <Bell />
               </Link>
             </Button>
-            <Link to="/profile" className="nav-avatar ml-1" aria-label="Profile">
+            <Link to="/profile" className="nav-avatar ml-1" aria-label={t("Profile")}>
               {initial}
             </Link>
           </div>
@@ -196,11 +203,16 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="drawer [&>button]:hidden">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <SheetDescription className="sr-only">All MealFlow sections</SheetDescription>
+          <SheetTitle className="sr-only">{t("Menu")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("All MealFlow sections")}</SheetDescription>
           <div className="drawer-head">
             <Brand onClick={close} />
-            <button type="button" className="drawer-close" aria-label="Close menu" onClick={close}>
+            <button
+              type="button"
+              className="drawer-close"
+              aria-label={t("Close menu")}
+              onClick={close}
+            >
               <X size={20} />
             </button>
           </div>
@@ -211,7 +223,7 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
             <div className="flex gap-2">
               <button type="button" className="drawer-chip" onClick={toggleDark}>
                 {dark ? <Sun size={16} /> : <Moon size={16} />}
-                {dark ? "Light mode" : "Dark mode"}
+                {dark ? t("Light mode") : t("Dark mode")}
               </button>
               <button
                 type="button"
@@ -223,9 +235,17 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
                 }}
               >
                 <PlayCircle size={16} />
-                Watch intro
+                {t("Watch intro")}
               </button>
             </div>
+            <button
+              type="button"
+              className="drawer-chip"
+              onClick={() => setLang(getLang() === "es" ? "en" : "es")}
+            >
+              <Globe size={16} />
+              {getLang() === "es" ? "English (US)" : "Español (Latam)"}
+            </button>
           </div>
         </SheetContent>
       </Sheet>
