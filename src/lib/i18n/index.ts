@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { es } from "./es";
+import { libraryEs } from "../library";
+
+// Recipe library texts carry their own Spanish; the hand-written dictionary wins on overlap.
+for (const [en, sp] of Object.entries(libraryEs)) if (!(en in es)) es[en] = sp;
 
 /**
  * Two languages: English (United States) and Spanish (Latin America).

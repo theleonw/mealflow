@@ -25,6 +25,8 @@ import {
 } from "@/lib/meal-scan.functions";
 import { allRecipes, toRow, type CustomRecipeInput } from "@/lib/custom-recipes";
 import type { Animal, MealType, Recipe } from "@/lib/recipes";
+import { sectionOf } from "@/lib/recipes";
+import { sections } from "@/lib/library";
 import { commonAllergens } from "@/lib/nutrition-plan";
 import { todayKey } from "@/lib/mealflow";
 import {
@@ -1048,17 +1050,14 @@ export function CreateRecipe({
 
 export const recipeFilters = [
   "All",
-  "Breakfast",
-  "Lunch",
-  "Dinner",
-  "Snack",
-  "Dessert",
+  ...sections,
   "High protein",
   "Budget",
   "Vegan",
   "My recipes",
 ] as const;
-export function matchesFilter(r: Recipe, f: (typeof recipeFilters)[number]) {
+export type RecipeFilter = (typeof recipeFilters)[number];
+export function matchesFilter(r: Recipe, f: RecipeFilter) {
   switch (f) {
     case "All":
       return true;
@@ -1071,6 +1070,6 @@ export function matchesFilter(r: Recipe, f: (typeof recipeFilters)[number]) {
     case "My recipes":
       return !!r.custom;
     default:
-      return r.meals.includes(f);
+      return (r.section ?? sectionOf(r)) === f;
   }
 }

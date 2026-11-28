@@ -29,6 +29,8 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/
 import { useEffect, useState } from "react";
 import { useMealFlow } from "./mealflow-provider";
 import { IntroVideo } from "./intro-video";
+import { AccountMenu } from "./account-menu";
+import { TimerWatcher } from "./cooking-timer";
 import { isPremium } from "@/lib/premium";
 import { isDark, setDark as saveDark, replayIntro } from "@/lib/appearance";
 import { getLang, setLang } from "@/lib/i18n";
@@ -193,12 +195,11 @@ export function MealFlowShell({ children }: { children: ReactNode }) {
                 <Bell />
               </Link>
             </Button>
-            <Link to="/profile" className="nav-avatar ml-1" aria-label={t("Profile")}>
-              {initial}
-            </Link>
+            <AccountMenu initial={initial} />
           </div>
         </header>
         <main className="content">{children}</main>
+        <TimerWatcher />
       </div>
 
       <Sheet open={menu} onOpenChange={setMenu}>

@@ -22,6 +22,9 @@ import {
   CalendarX,
   UserRound,
   Brain,
+  BellRing,
+  Volume2,
+  Repeat,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -45,6 +48,14 @@ import { getTheme, setTheme, replayIntro, type Theme } from "@/lib/appearance";
 import { clearGroceries, clearMealPlan } from "@/lib/clear-data";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
 import { languages, setLang, t, tk, useLang, locale } from "@/lib/i18n";
+import { Slider } from "@/components/ui/slider";
+import {
+  SOUNDS,
+  playSound,
+  readSoundSettings,
+  writeSoundSettings,
+  type SoundSettings,
+} from "@/lib/sounds";
 
 const APP_ID = "app.mealflow.mobile";
 const storeLinks = {
@@ -379,6 +390,8 @@ export function Settings() {
         </div>
       </Section>
 
+      <TimerSound />
+
       {native && (
         <section className="set-section">
           <h2 className="set-title">{t("Notifications and health")}</h2>
@@ -511,5 +524,85 @@ export function Settings() {
       </p>
       {intro > 0 && <IntroVideo key={intro} />}
     </div>
+  );
+}
+
+/** Settings: the sound the cooking timer plays when it ends. */
+function TimerSound() {
+  const [sound, setSound] = useState<SoundSettings>({ sound: "chime", volume: 80, repeat: 3 });
+  useEffect(() => setSound(readSoundSettings()), []);
+  function update(next: SoundSettings, preview = true) {
+    setSound(next);
+    writeSoundSettings(next);
+    if (preview) playSound(next.sound, next.volume, 1);
+  }
+  return (
+    <section className="set-section" id="sound">
+      <h2 className="set-title">{t("Timer sound")}</h2>
+      <div className="set-card">
+        <div className="set-row">
+          <span className="set-icon">
+            <BellRing size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-medium">{t("Alarm sound")}</span>
+            <span className="block subtle text-[13px] leading-snug mt-0.5">
+              {t("Tap a sound to hear it.")}
+            </span>
+          </span>
+        </div>
+        <div className="sound-grid px-4 pb-4" role="radiogroup">
+          {SOUNDS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={sound.sound === o.id}
+              className={sound.sound === o.id ? "selected" : ""}
+              onClick={() => update({ ...sound, sound: o.id })}
+            >
+              {t(o.name)}
+            </button>
+          ))}
+        </div>
+        <div className="set-row">
+          <span className="set-icon">
+            <Volume2 size={18} />
+          </span>
+          <span className="flex-1 text-[15px] font-medium">{t("Volume")}</span>
+          <span className="subtle text-sm">{sound.volume}%</span>
+        </div>
+        <div className="px-4 pb-5">
+          <Slider
+            value={[sound.volume]}
+            min={0}
+            max={100}
+            step={5}
+            aria-label={t("Volume")}
+            onValueChange={([v]) => update({ ...sound, volume: v ?? 0 }, false)}
+            onValueCommit={([v]) => update({ ...sound, volume: v ?? 0 })}
+          />
+        </div>
+        <div className="set-row">
+          <span className="set-icon">
+            <Repeat size={18} />
+          </span>
+          <span className="flex-1 text-[15px] font-medium">{t("Repeat")}</span>
+        </div>
+        <div className="px-4 pb-4">
+          <Segmented
+            value={String(sound.repeat)}
+            onChange={(v) => update({ ...sound, repeat: Number(v) }, false)}
+            options={[1, 3, 5, 10].map((n) => ({
+              id: String(n),
+              label: n === 1 ? t("Once") : t("{n} times", { n }),
+            }))}
+          />
+        </div>
+      </div>
+      <p className="subtle text-xs mt-2 px-1">
+        {t("In the phone app, the timer also sends a notification with your phone's sound if the app is closed.")}
+      </p>
+    </section>
   );
 }
