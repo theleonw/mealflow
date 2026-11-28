@@ -76,6 +76,16 @@ function Privacy() {
           </li>
         </ul>
       </LegalSection>
+      <LegalSection title="Apple Salud y Health Connect">
+        <p>
+          Solo si lo activas en Perfil, MealFlow lee de Apple Salud (iPhone) o Health Connect
+          (Android) tus pasos, calorías activas y peso, y guarda allí las comidas (calorías) y el
+          agua que registras. Estos datos se quedan en tu teléfono: no los enviamos a nuestros
+          servidores, no los usamos para publicidad y no los compartimos con nadie. Puedes
+          desconectarlo en cualquier momento desde Perfil o desde los ajustes de salud de tu
+          teléfono.
+        </p>
+      </LegalSection>
       <LegalSection title="Pagos">
         <p>
           Si en el futuro compras MealFlow Premium dentro de la app, el pago lo procesa Apple o

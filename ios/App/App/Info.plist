@@ -70,6 +70,10 @@
 	<string>MealFlow te deja elegir una foto de tu comida o de tu nevera para estimar calorías e ingredientes.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MealFlow puede guardar en tu fototeca las fotos de comida que tomes.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>MealFlow lee tus pasos, calorías activas y peso de Salud para ajustar tu plan de comidas y calorías.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>MealFlow guarda en Salud las comidas (calorías) y el agua que registras en la app.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

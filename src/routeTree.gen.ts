@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiChefRouteImport } from './routes/ai-chef'
 import { Route as BudgetRouteImport } from './routes/budget'
-import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FoodScannerRouteImport } from './routes/food-scanner'
 import { Route as GroceryListRouteImport } from './routes/grocery-list'
@@ -43,11 +42,6 @@ const AiChefRoute = AiChefRouteImport.update({
 const BudgetRoute = BudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityRoute = CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverRoute = DiscoverRouteImport.update({
@@ -135,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai-chef': typeof AiChefRoute
   '/budget': typeof BudgetRoute
-  '/community': typeof CommunityRoute
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
@@ -157,7 +150,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai-chef': typeof AiChefRoute
   '/budget': typeof BudgetRoute
-  '/community': typeof CommunityRoute
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
@@ -180,7 +172,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ai-chef': typeof AiChefRoute
   '/budget': typeof BudgetRoute
-  '/community': typeof CommunityRoute
   '/discover': typeof DiscoverRoute
   '/food-scanner': typeof FoodScannerRoute
   '/grocery-list': typeof GroceryListRoute
@@ -204,7 +195,6 @@ export interface FileRouteTypes {
     | '/'
     | '/ai-chef'
     | '/budget'
-    | '/community'
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
@@ -226,7 +216,6 @@ export interface FileRouteTypes {
     | '/'
     | '/ai-chef'
     | '/budget'
-    | '/community'
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
@@ -248,7 +237,6 @@ export interface FileRouteTypes {
     | '/'
     | '/ai-chef'
     | '/budget'
-    | '/community'
     | '/discover'
     | '/food-scanner'
     | '/grocery-list'
@@ -271,7 +259,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiChefRoute: typeof AiChefRoute
   BudgetRoute: typeof BudgetRoute
-  CommunityRoute: typeof CommunityRoute
   DiscoverRoute: typeof DiscoverRoute
   FoodScannerRoute: typeof FoodScannerRoute
   GroceryListRoute: typeof GroceryListRoute
@@ -311,13 +298,6 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/budget'
       preLoaderRoute: typeof BudgetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community': {
-      id: '/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -439,7 +419,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiChefRoute: AiChefRoute,
   BudgetRoute: BudgetRoute,
-  CommunityRoute: CommunityRoute,
   DiscoverRoute: DiscoverRoute,
   FoodScannerRoute: FoodScannerRoute,
   GroceryListRoute: GroceryListRoute,
