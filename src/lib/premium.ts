@@ -27,16 +27,22 @@ export const premiumPlans = [
   },
 ] as const;
 
-export const premiumFeatures: { title: string; free: boolean }[] = [
+export const FREE_AI_DAILY = 5;
+
+export const premiumFeatures: { title: string; free: boolean | string }[] = [
   { title: "Nutrition plan from the survey", free: true },
   { title: "Pantry, grocery list and budget tracking", free: true },
-  { title: "Barcode scanner", free: true },
-  { title: "Unlimited AI Chef", free: false },
-  { title: "Weekly plan built from your macros and budget", free: false },
-  { title: "Weekly calorie check-ins that adapt to your progress", free: false },
-  { title: "Family mode: one budget, several profiles", free: false },
-  { title: "No ads", free: false },
+  { title: "Barcode scanner and 30+ recipes", free: true },
+  { title: "AI Chef", free: `${FREE_AI_DAILY}/day` },
+  { title: "Automatic weekly meal plan for your macros and budget", free: false },
+  { title: "Weekly check-ins that adapt your calories", free: false },
+  { title: "Family mode: shared budget and everyone's allergies", free: false },
 ];
 
 // Set to true once the payment provider is connected.
 export const PAYMENTS_ENABLED = false;
+
+/** While payments are not connected, every signed-in user gets Premium features (early access). */
+export function hasPremiumAccess(user: User | null | undefined, now = new Date()) {
+  return !!user && (!PAYMENTS_ENABLED || isPremium(user, now));
+}

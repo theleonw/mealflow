@@ -82,7 +82,9 @@ export function Premium() {
             <div className="premium-row" key={f.title}>
               <span>{f.title}</span>
               <span>
-                {f.free ? (
+                {typeof f.free === "string" ? (
+                  <span className="text-xs font-semibold text-muted-foreground">{f.free}</span>
+                ) : f.free ? (
                   <Check size={18} className="text-primary" />
                 ) : (
                   <Lock size={15} className="text-muted-foreground" />
