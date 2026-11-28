@@ -22,3 +22,8 @@
 - [ ] Workflow tests and mobile verification
 
 External dependencies must remain clearly unavailable until connected; no invented results.
+## Current request — login and introduction
+- [ ] Repair sign-in, confirmation return, password recovery and sign-out; verify with a real account.
+- [ ] Refine the mobile login design.
+- [ ] Add an introductory onboarding video combining generated scenes and motion graphics.
+- [ ] Deliver this request in a new PR (requires an available GitHub PR connection).
