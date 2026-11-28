@@ -186,7 +186,8 @@ export function bmr(a: Pick<SurveyAnswers, "sex" | "age" | "heightCm" | "weightK
   return 10 * a.weightKg + 6.25 * a.heightCm - 5 * a.age + (a.sex === "male" ? 5 : -161);
 }
 
-export function buildPlan(a: SurveyAnswers): NutritionPlan {
+/** overrideCalories: used by weekly check-ins to replace the formula estimate with the measured one. */
+export function buildPlan(a: SurveyAnswers, overrideCalories?: number): NutritionPlan {
   const warnings: string[] = [];
   const tips: string[] = [];
   const factor = activityLevels.find((l) => l.id === a.activity)?.factor ?? 1.375;
@@ -218,6 +219,7 @@ export function buildPlan(a: SurveyAnswers): NutritionPlan {
   const dailyDelta = (rate * 7700) / 7;
   let calories = goal === "lose" ? tdee - dailyDelta : goal === "gain" ? tdee + dailyDelta : tdee;
 
+  if (overrideCalories) calories = overrideCalories;
   const floor = a.sex === "male" ? 1500 : 1200;
   if (calories < floor) {
     calories = floor;
