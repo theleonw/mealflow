@@ -9,6 +9,7 @@ import { readStoredPlan } from "@/lib/nutrition-plan";
 import { addDays } from "@/lib/week-plan";
 import { sumLogs, weekSummary } from "@/lib/macro-tracker";
 
+import { t, locale } from "@/lib/i18n";
 const round = (n: number) => Math.round(n);
 
 function Ring({
@@ -61,9 +62,9 @@ function Ring({
 
 function dayLabel(date: string) {
   const today = todayKey();
-  if (date === today) return "Today";
-  if (date === addDays(today, -1)) return "Yesterday";
-  return new Date(date + "T12:00:00").toLocaleDateString(undefined, {
+  if (date === today) return t("Today");
+  if (date === addDays(today, -1)) return t("Yesterday");
+  return new Date(date + "T12:00:00").toLocaleDateString(locale(), {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -97,7 +98,7 @@ export function MacroTracker() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Previous day"
+          aria-label={t("Previous day")}
           onClick={() => setDate(addDays(date, -1))}
         >
           <ChevronLeft />
@@ -106,7 +107,7 @@ export function MacroTracker() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Next day"
+          aria-label={t("Next day")}
           disabled={date >= todayKey()}
           onClick={() => setDate(addDays(date, 1))}
         >
@@ -117,15 +118,15 @@ export function MacroTracker() {
       <section className="tracker-hero stat-card">
         <Ring value={totals.kcal} target={kcalGoal} size={180} stroke={14} color="var(--primary)">
           <span className="tracker-big">{Math.abs(left).toLocaleString()}</span>
-          <span className="subtle">{left >= 0 ? "kcal left" : "kcal over"}</span>
+          <span className="subtle">{left >= 0 ? t("kcal left") : t("kcal over")}</span>
         </Ring>
         <div className="tracker-hero-stats">
           <div>
-            <span className="subtle">Eaten</span>
+            <span className="subtle">{t("Eaten")}</span>
             <strong>{round(totals.kcal).toLocaleString()}</strong>
           </div>
           <div>
-            <span className="subtle">Goal</span>
+            <span className="subtle">{t("Goal")}</span>
             <strong>{kcalGoal.toLocaleString()}</strong>
           </div>
         </div>
@@ -140,9 +141,9 @@ export function MacroTracker() {
                   <strong className="text-sm">{round(v)}</strong>
                   <span className="subtle text-[10px]">/ {g} g</span>
                 </Ring>
-                <span className="font-semibold text-sm mt-2">{m.name}</span>
+                <span className="font-semibold text-sm mt-2">{t(m.name)}</span>
                 <span className="subtle text-xs">
-                  {rest >= 0 ? `${rest} g left` : `${-rest} g over`}
+                  {rest >= 0 ? t("{n} g left", { n: rest }) : t("{n} g over", { n: -rest })}
                 </span>
               </div>
             );
@@ -150,20 +151,30 @@ export function MacroTracker() {
         </div>
         {!stored && (
           <Link to="/onboarding" className="tracker-plan-hint">
-            <Sparkles size={16} /> These are default targets. Build your plan for personal macros.
+            <Sparkles size={16} />{" "}
+            {t("These are default targets. Build your plan for personal macros.")}
           </Link>
         )}
       </section>
 
-      <FoodLog date={date} onDateChange={setDate} title="What you ate" />
+      <FoodLog date={date} onDateChange={setDate} title={t("What you ate")} />
 
       <section className="stat-card">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="section-title">Last 7 days</h2>
-          <span className="subtle text-xs">Goal {kcalGoal.toLocaleString()} kcal</span>
+          <h2 className="section-title">{t("Last 7 days")}</h2>
+          <span className="subtle text-xs">
+            {t("Goal")} {kcalGoal.toLocaleString()} {t("kcal")}
+          </span>
         </div>
-        <div className="tracker-week" role="img" aria-label="Calories per day for the last 7 days">
-          <div className="tracker-goal-line" style={{ bottom: `calc(18px + (100% - 18px) * ${kcalGoal / maxBar})` }} />
+        <div
+          className="tracker-week"
+          role="img"
+          aria-label={t("Calories per day for the last 7 days")}
+        >
+          <div
+            className="tracker-goal-line"
+            style={{ bottom: `calc(18px + (100% - 18px) * ${kcalGoal / maxBar})` }}
+          />
           {week.days.map((d) => (
             <button
               type="button"
@@ -179,7 +190,7 @@ export function MacroTracker() {
                 />
               </span>
               <span className="text-[10px] subtle">
-                {new Date(d.date + "T12:00:00").toLocaleDateString(undefined, {
+                {new Date(d.date + "T12:00:00").toLocaleDateString(locale(), {
                   weekday: "narrow",
                 })}
               </span>
@@ -190,28 +201,28 @@ export function MacroTracker() {
           <div>
             <Flame size={16} className="text-primary" />
             <strong>{week.avg.kcal.toLocaleString()}</strong>
-            <span className="subtle text-xs">avg kcal</span>
+            <span className="subtle text-xs">{t("avg kcal")}</span>
           </div>
           <div>
             <Target size={16} className="text-primary" />
             <strong>{week.avg.protein} g</strong>
-            <span className="subtle text-xs">avg protein</span>
+            <span className="subtle text-xs">{t("avg protein")}</span>
           </div>
           <div>
             <Trophy size={16} className="text-primary" />
             <strong>
               {week.onTarget}/{week.daysLogged || 0}
             </strong>
-            <span className="subtle text-xs">days on target</span>
+            <span className="subtle text-xs">{t("days on target")}</span>
           </div>
           <div>
             <Sparkles size={16} className="text-primary" />
             <strong>{week.streak}</strong>
-            <span className="subtle text-xs">day streak</span>
+            <span className="subtle text-xs">{t("day streak")}</span>
           </div>
         </div>
         <p className="subtle text-xs mt-3">
-          On target means within 10% of your calorie goal. Values are estimates.
+          {t("On target means within 10% of your calorie goal. Values are estimates.")}
         </p>
       </section>
     </div>

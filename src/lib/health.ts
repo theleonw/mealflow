@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { HealthDataType } from "@capgo/capacitor-health";
 import { isNativeApp, nativePlatform } from "./native";
 
@@ -10,7 +11,7 @@ export const HEALTH_WRITE: HealthDataType[] = ["dietaryEnergyConsumed", "dietary
 const STORAGE_KEY = "mealflow:health";
 type Stored = { enabled: boolean; synced: string[] };
 
-export const healthName = () => (nativePlatform() === "ios" ? "Apple Salud" : "Health Connect");
+export const healthName = () => (nativePlatform() === "ios" ? t("Apple Health") : "Health Connect");
 
 function read(): Stored {
   try {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 // Nutrition plan engine for the onboarding survey.
 // Energy: Mifflin-St Jeor BMR x activity factor, then a goal adjustment based on the
 // weekly rate (about 7700 kcal per kg of body weight). Every result is an estimate.
@@ -258,31 +259,46 @@ export function buildPlan(a: SurveyAnswers, overrideCalories?: number): Nutritio
 
   if (a.budgetLevel === "tight") {
     tips.push(
-      "Build meals around beans, lentils, eggs, rice and seasonal vegetables: they give the most protein and fiber for your money.",
+      t(
+        "Build meals around beans, lentils, eggs, rice and seasonal vegetables: they give the most protein and fiber for your money.",
+      ),
     );
-    tips.push("Cook in batches 2 times a week and freeze portions to avoid waste.");
+    tips.push(t("Cook in batches 2 times a week and freeze portions to avoid waste."));
   } else if (a.budgetLevel === "moderate") {
-    tips.push("Mix cheap staples with one premium protein a few times a week.");
+    tips.push(t("Mix cheap staples with one premium protein a few times a week."));
   } else {
     tips.push(
-      "Your budget allows variety: rotate fish, lean meats and fresh produce to cover micronutrients.",
+      t(
+        "Your budget allows variety: rotate fish, lean meats and fresh produce to cover micronutrients.",
+      ),
     );
   }
   if (a.cookingMinutes <= 20)
     tips.push(
-      "Short on time: plan one-pan and sheet-tray meals, and keep pre-cooked grains ready.",
+      t("Short on time: plan one-pan and sheet-tray meals, and keep pre-cooked grains ready."),
     );
   if (a.shoppingPerWeek <= 1)
     tips.push(
-      "You shop once a week: put fragile produce first in your plan and frozen vegetables later in the week.",
+      t(
+        "You shop once a week: put fragile produce first in your plan and frozen vegetables later in the week.",
+      ),
     );
   if (protein / Math.max(1, a.mealsPerDay) > 50)
     tips.push(
-      `Aim for about ${round(protein / a.mealsPerDay)} g of protein per meal so it is easier to reach your target.`,
+      t("Aim for about {n} g of protein per meal so it is easier to reach your target.", {
+        n: round(protein / a.mealsPerDay),
+      }),
     );
   if (normalizeAllergies(a.allergies).length) {
     tips.push(
-      `Your allergies (${normalizeAllergies(a.allergies).join(", ")}) are strict exclusions everywhere in MealFlow. Always check product labels for traces.`,
+      t(
+        "Your allergies ({list}) are strict exclusions everywhere in MealFlow. Always check product labels for traces.",
+        {
+          list: normalizeAllergies(a.allergies)
+            .map((x) => t(x))
+            .join(", "),
+        },
+      ),
     );
   }
 

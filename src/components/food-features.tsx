@@ -37,6 +37,7 @@ import {
 } from "@/lib/macro-tracker";
 import { useMealFlow } from "./mealflow-provider";
 
+import { t, getLang } from "@/lib/i18n";
 export function useAllRecipes() {
   const { saved } = useMealFlow();
   return useMemo(() => allRecipes(saved), [saved]);
@@ -91,7 +92,7 @@ function PhotoPicker({
       />
       <Button type="button" disabled={busy} className="gap-2" onClick={() => ref.current?.click()}>
         {busy ? <Loader2 className="animate-spin" size={18} /> : <Camera size={18} />}
-        {busy ? "Analyzing photo…" : label}
+        {busy ? t("Analyzing photo…") : label}
       </Button>
     </>
   );
@@ -101,7 +102,7 @@ function PhotoPicker({
 export function FoodLog({
   date: controlledDate,
   onDateChange,
-  title = "Food log",
+  title,
 }: { date?: string; onDateChange?: (d: string) => void; title?: string } = {}) {
   const { user, nutrition, refresh, requireUser } = useMealFlow();
   const recipes = useAllRecipes();
@@ -155,7 +156,7 @@ export function FoodLog({
       })),
     );
     if (error) {
-      toast.error("Could not save. Please try again.");
+      toast.error(t("Could not save. Please try again."));
       return false;
     }
     await refresh();
@@ -170,15 +171,18 @@ export function FoodLog({
     try {
       const image = await resizeImage(file);
       setPreview(image);
-      const r = await scanFn({ data: { image, hint: hint || undefined, mode: "meal" } });
-      if (r.error || !r.scan) toast.error(r.error ?? "Could not analyze the photo.");
-      else if (!r.scan.items.length) toast.error("No food detected. Try a closer, top-down photo.");
+      const r = await scanFn({
+        data: { image, hint: hint || undefined, mode: "meal", lang: getLang() },
+      });
+      if (r.error || !r.scan) toast.error(r.error ? t(r.error) : t("Could not analyze the photo."));
+      else if (!r.scan.items.length)
+        toast.error(t("No food detected. Try a closer, top-down photo."));
       else {
         setScan(r.scan);
         setPortion(1);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not analyze the photo.");
+      toast.error(e instanceof Error ? e.message : t("Could not analyze the photo."));
     } finally {
       setBusy(false);
     }
@@ -215,7 +219,7 @@ export function FoodLog({
         carbs: it.carbs * portion,
         fat: it.fat * portion,
       })),
-      `${scan.title} logged`,
+      t("{name} logged", { name: scan.title }),
     );
     if (ok) {
       setScan(null);
@@ -233,10 +237,10 @@ export function FoodLog({
     const kcal = Number(f.get("kcal") || 0) || p * 4 + c * 4 + fat * 9;
     const name = String(f.get("name") || "").trim();
     if (!name || kcal <= 0) {
-      toast.error("Add a name and calories or macros.");
+      toast.error(t("Add a name and calories or macros."));
       return;
     }
-    if (await insert([{ name, calories: kcal, protein: p, carbs: c, fat }], "Food logged")) {
+    if (await insert([{ name, calories: kcal, protein: p, carbs: c, fat }], t("Food logged"))) {
       (e.target as HTMLFormElement).reset();
       setMode("none");
     }
@@ -248,7 +252,7 @@ export function FoodLog({
     const y = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const rows = nutrition.filter((n) => n.log_date === y);
     if (!rows.length) {
-      toast("Nothing was logged the day before.");
+      toast(t("Nothing was logged the day before."));
       return;
     }
     await insert(
@@ -260,18 +264,18 @@ export function FoodLog({
         fat: Number(n.fat),
         servings: Number(n.servings),
       })),
-      `Copied ${rows.length} items from yesterday`,
+      t("Copied {n} items from yesterday", { n: rows.length }),
     );
   }
 
   const results = recipes
-    .filter((r) => r.title.toLowerCase().includes(query.toLowerCase()))
+    .filter((r) => `${r.title} ${t(r.title)}`.toLowerCase().includes(query.toLowerCase()))
     .slice(0, 12);
 
   return (
     <section className="grid gap-4 mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">{title}</h2>
+        <h2 className="section-title">{title ?? t("Food log")}</h2>
         {!onDateChange && (
           <input
             type="date"
@@ -279,32 +283,32 @@ export function FoodLog({
             value={date}
             max={todayKey()}
             onChange={(e) => setDate(e.target.value || todayKey())}
-            aria-label="Log date"
+            aria-label={t("Log date")}
           />
         )}
       </div>
       {!onDateChange && (
         <div className="stat-card grid grid-cols-4 gap-2 text-center text-sm">
           <div>
-            <span className="subtle block">kcal</span>
+            <span className="subtle block">{t("kcal")}</span>
             <strong>{round(totals.kcal)}</strong>
           </div>
           <div>
-            <span className="subtle block">Protein</span>
+            <span className="subtle block">{t("Protein")}</span>
             <strong>{round(totals.p)} g</strong>
           </div>
           <div>
-            <span className="subtle block">Carbs</span>
+            <span className="subtle block">{t("Carbs")}</span>
             <strong>{round(totals.c)} g</strong>
           </div>
           <div>
-            <span className="subtle block">Fat</span>
+            <span className="subtle block">{t("Fat")}</span>
             <strong>{round(totals.f)} g</strong>
           </div>
         </div>
       )}
       <div className="grid grid-cols-1 gap-2">
-        <div className="meal-chips" role="radiogroup" aria-label="Add to meal">
+        <div className="meal-chips" role="radiogroup" aria-label={t("Add to meal")}>
           {TRACKER_MEALS.map((m) => (
             <Button
               key={m}
@@ -315,26 +319,26 @@ export function FoodLog({
               variant={meal === m ? "default" : "outline"}
               onClick={() => setMeal(m)}
             >
-              {m}
+              {t(m)}
             </Button>
           ))}
         </div>
         <input
           className="field"
-          placeholder="Optional: describe it (e.g. 'with 1 tbsp of oil')"
+          placeholder={t("Optional: describe it (e.g. 'with 1 tbsp of oil')")}
           value={hint}
           onChange={(e) => setHint(e.target.value)}
           maxLength={200}
         />
         <div className="grid grid-cols-2 gap-2">
-          <PhotoPicker onPick={(f) => void onPhoto(f)} busy={busy} label="Snap my meal" />
+          <PhotoPicker onPick={(f) => void onPhoto(f)} busy={busy} label={t("Snap my meal")} />
           <Button
             variant="outline"
             className="gap-2"
             onClick={() => setMode(mode === "recipe" ? "none" : "recipe")}
           >
             <ChefHat size={18} />
-            From recipes
+            {t("From recipes")}
           </Button>
           <Button
             variant="outline"
@@ -342,11 +346,11 @@ export function FoodLog({
             onClick={() => setMode(mode === "manual" ? "none" : "manual")}
           >
             <Plus size={18} />
-            Quick add
+            {t("Quick add")}
           </Button>
           <Button variant="outline" className="gap-2" onClick={() => void copyYesterday()}>
             <Copy size={18} />
-            Copy yesterday
+            {t("Copy yesterday")}
           </Button>
         </div>
       </div>
@@ -363,15 +367,24 @@ export function FoodLog({
                 {scan.title}
               </p>
               <p className="subtle">
-                AI estimate · {scan.confidence} confidence. Adjust grams if needed.
+                {t("AI estimate · {level} confidence. Adjust grams if needed.", {
+                  level: t(scan.confidence),
+                })}
               </p>
             </div>
-            <Button size="icon" variant="ghost" aria-label="Discard" onClick={() => setScan(null)}>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("Discard")}
+              onClick={() => setScan(null)}
+            >
               <X />
             </Button>
           </div>
           {scan.allergenWarnings.length > 0 && (
-            <p className="notice">May contain: {scan.allergenWarnings.join(", ")}</p>
+            <p className="notice">
+              {t("May contain:")} {scan.allergenWarnings.join(", ")}
+            </p>
           )}
           {scan.items.map((it, i) => (
             <div key={i} className="grid grid-cols-[1fr_84px] gap-2 items-center">
@@ -380,15 +393,15 @@ export function FoodLog({
                   className="field"
                   value={it.name}
                   onChange={(e) => editItem(i, { name: e.target.value })}
-                  aria-label="Food name"
+                  aria-label={t("Food name")}
                 />
                 <p className="subtle text-xs mt-1">
-                  {round(it.calories * portion)} kcal · P {round(it.protein * portion)} · C{" "}
+                  {round(it.calories * portion)} {t("kcal · P")} {round(it.protein * portion)} · C{" "}
                   {round(it.carbs * portion)} · F {round(it.fat * portion)}
                 </p>
               </div>
               <label className="text-xs subtle grid gap-1">
-                grams
+                {t("grams")}
                 <input
                   className="field"
                   type="number"
@@ -401,7 +414,7 @@ export function FoodLog({
           ))}
           {scan.notes && <p className="subtle text-xs">{scan.notes}</p>}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="subtle text-sm">I ate</span>
+            <span className="subtle text-sm">{t("I ate")}</span>
             {[0.5, 0.75, 1, 1.5, 2].map((k) => (
               <Button
                 key={k}
@@ -409,12 +422,13 @@ export function FoodLog({
                 variant={portion === k ? "default" : "outline"}
                 onClick={() => setPortion(k)}
               >
-                {k === 1 ? "all" : `×${k}`}
+                {k === 1 ? t("all") : `×${k}`}
               </Button>
             ))}
           </div>
           <Button onClick={() => void logScan()}>
-            Log {round(scan.items.reduce((n, it) => n + it.calories, 0) * portion)} kcal
+            {t("Log")} {round(scan.items.reduce((n, it) => n + it.calories, 0) * portion)}{" "}
+            {t("kcal")}
           </Button>
         </div>
       )}
@@ -426,7 +440,7 @@ export function FoodLog({
             <input
               autoFocus
               className="field"
-              placeholder="Search 60+ recipes…"
+              placeholder={t("Search 60+ recipes…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -436,9 +450,9 @@ export function FoodLog({
               <div className="flex items-center gap-3 min-w-0">
                 <img src={r.image} alt="" className="size-10 rounded-md object-cover shrink-0" />
                 <div className="min-w-0">
-                  <strong className="text-sm block truncate">{r.title}</strong>
+                  <strong className="text-sm block truncate">{t(r.title)}</strong>
                   <p className="subtle text-xs">
-                    {r.calories} kcal · P {r.protein} g
+                    {r.calories} {t("kcal · P")} {r.protein} g
                   </p>
                 </div>
               </div>
@@ -452,7 +466,7 @@ export function FoodLog({
                       void insert(
                         [
                           {
-                            name: r.title,
+                            name: t(r.title),
                             calories: r.calories,
                             protein: r.protein,
                             carbs: r.carbs,
@@ -460,7 +474,7 @@ export function FoodLog({
                             servings: s,
                           },
                         ],
-                        `${r.title} logged`,
+                        t("{name} logged", { name: t(r.title) }),
                       )
                     }
                   >
@@ -475,44 +489,46 @@ export function FoodLog({
 
       {mode === "manual" && (
         <form onSubmit={manual} className="stat-card grid grid-cols-1 gap-3">
-          <input name="name" className="field" placeholder="What did you eat?" required />
+          <input name="name" className="field" placeholder={t("What did you eat?")} required />
           <div className="grid grid-cols-4 gap-2">
             <label className="text-xs subtle grid gap-1">
-              kcal
+              {t("kcal")}
               <input name="kcal" className="field" type="number" min="0" inputMode="numeric" />
             </label>
             <label className="text-xs subtle grid gap-1">
-              Protein g
+              {t("Protein g")}
               <input name="p" className="field" type="number" min="0" inputMode="numeric" />
             </label>
             <label className="text-xs subtle grid gap-1">
-              Carbs g<input name="c" className="field" type="number" min="0" inputMode="numeric" />
+              {t("Carbs g")}
+              <input name="c" className="field" type="number" min="0" inputMode="numeric" />
             </label>
             <label className="text-xs subtle grid gap-1">
-              Fat g<input name="f" className="field" type="number" min="0" inputMode="numeric" />
+              {t("Fat g")}
+              <input name="f" className="field" type="number" min="0" inputMode="numeric" />
             </label>
           </div>
-          <p className="subtle text-xs">Leave kcal empty to calculate it from the macros.</p>
-          <Button>Log food</Button>
+          <p className="subtle text-xs">{t("Leave kcal empty to calculate it from the macros.")}</p>
+          <Button>{t("Log food")}</Button>
         </form>
       )}
 
       {day.length === 0 ? (
         <p className="subtle">
-          {user ? "Nothing logged for this day yet." : "Sign in to keep a food log."}
+          {user ? t("Nothing logged for this day yet.") : t("Sign in to keep a food log.")}
         </p>
       ) : (
         [...TRACKER_MEALS, null].map((group) => {
           const rows = day.filter((n) => parseMeal(n.name).meal === group);
           if (!rows.length) return null;
-          const t = sumLogs(rows);
+          const sum = sumLogs(rows);
           return (
             <div key={group ?? "other"} className="grid gap-2">
               <div className="meal-group-head">
-                <strong>{group ?? "Other"}</strong>
+                <strong>{group ? t(group) : t("Other")}</strong>
                 <span className="subtle text-xs">
-                  {round(t.kcal)} kcal · P {round(t.protein)} · C {round(t.carbs)} · F{" "}
-                  {round(t.fat)}
+                  {round(sum.kcal)} {t("kcal · P")} {round(sum.protein)} · C {round(sum.carbs)} · F{" "}
+                  {round(sum.fat)}
                 </span>
               </div>
               {rows.map((n) => (
@@ -520,7 +536,7 @@ export function FoodLog({
                   <div className="min-w-0">
                     <strong className="text-sm block truncate">{parseMeal(n.name).label}</strong>
                     <p className="subtle text-xs">
-                      {round(Number(n.calories) * Number(n.servings))} kcal · P{" "}
+                      {round(Number(n.calories) * Number(n.servings))} {t("kcal · P")}{" "}
                       {round(Number(n.protein) * Number(n.servings))} · C{" "}
                       {round(Number(n.carbs) * Number(n.servings))} · F{" "}
                       {round(Number(n.fat) * Number(n.servings))}
@@ -529,8 +545,8 @@ export function FoodLog({
                   <div className="flex items-center gap-1 shrink-0">
                     <input
                       className="field"
-                style={{ width: 72 }}
-                      aria-label={`Servings for ${n.name}`}
+                      style={{ width: 72 }}
+                      aria-label={t("Servings for {name}", { name: n.name })}
                       type="number"
                       min="0.25"
                       step="0.25"
@@ -542,7 +558,7 @@ export function FoodLog({
                             .from("nutrition_logs")
                             .update({ servings })
                             .eq("id", n.id);
-                          if (error) toast.error("Could not update.");
+                          if (error) toast.error(t("Could not update."));
                           else await refresh();
                         }
                       }}
@@ -550,13 +566,13 @@ export function FoodLog({
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={`Delete ${n.name}`}
+                      aria-label={t("Delete {name}", { name: n.name })}
                       onClick={async () => {
                         const { error } = await supabase
                           .from("nutrition_logs")
                           .delete()
                           .eq("id", n.id);
-                        if (error) toast.error("Could not delete.");
+                        if (error) toast.error(t("Could not delete."));
                         else await refresh();
                       }}
                     >
@@ -585,12 +601,13 @@ export function FridgeScanner() {
     setBusy(true);
     try {
       const image = await resizeImage(file);
-      const r = await scanFn({ data: { image, mode: "fridge" } });
-      if (r.error || !r.scan) toast.error(r.error ?? "Could not analyze the photo.");
-      else if (!r.scan.items.length) toast.error("No ingredients detected. Try better lighting.");
+      const r = await scanFn({ data: { image, mode: "fridge", lang: getLang() } });
+      if (r.error || !r.scan) toast.error(r.error ? t(r.error) : t("Could not analyze the photo."));
+      else if (!r.scan.items.length)
+        toast.error(t("No ingredients detected. Try better lighting."));
       else setItems(r.scan.items.map((i) => ({ name: i.name, grams: i.grams, on: true })));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not analyze the photo.");
+      toast.error(e instanceof Error ? e.message : t("Could not analyze the photo."));
     } finally {
       setBusy(false);
     }
@@ -608,10 +625,10 @@ export function FridgeScanner() {
         category: "Other",
       })),
     );
-    if (error) toast.error("Could not add to your pantry.");
+    if (error) toast.error(t("Could not add to your pantry."));
     else {
       await refresh();
-      toast.success(`${pick.length} ingredients added to your pantry`);
+      toast.success(t("{n} ingredients added to your pantry", { n: pick.length }));
       setItems([]);
     }
   }
@@ -621,11 +638,13 @@ export function FridgeScanner() {
       <div className="flex items-center gap-3">
         <Refrigerator className="text-primary" />
         <div>
-          <p className="font-semibold">Snap your fridge</p>
-          <p className="subtle">AI lists what it sees. You choose what goes into your pantry.</p>
+          <p className="font-semibold">{t("Snap your fridge")}</p>
+          <p className="subtle">
+            {t("AI lists what it sees. You choose what goes into your pantry.")}
+          </p>
         </div>
       </div>
-      <PhotoPicker onPick={(f) => void onPhoto(f)} busy={busy} label="Take a photo" />
+      <PhotoPicker onPick={(f) => void onPhoto(f)} busy={busy} label={t("Take a photo")} />
       {items.length > 0 && (
         <>
           <div className="grid gap-2">
@@ -651,7 +670,7 @@ export function FridgeScanner() {
           </div>
           <Button onClick={() => void add()}>
             <Plus />
-            Add {items.filter((i) => i.on).length} to pantry
+            {t("Add")} {items.filter((i) => i.on).length} {t("to pantry")}
           </Button>
         </>
       )}
@@ -673,7 +692,7 @@ export function BarcodeLog({
     const u = requireUser();
     if (!u) return;
     if (!Number.isFinite(Number(product.calories))) {
-      toast.error("This product has no calorie data. Use Quick add instead.");
+      toast.error(t("This product has no calorie data. Use Quick add instead."));
       return;
     }
     const { error } = await supabase.from("nutrition_logs").insert({
@@ -685,16 +704,16 @@ export function BarcodeLog({
       fat: Math.round(n(product.fat) * k),
       log_date: todayKey(),
     });
-    if (error) toast.error("Could not log it.");
+    if (error) toast.error(t("Could not log it."));
     else {
       await refresh();
-      toast.success("Logged to today's food log");
+      toast.success(t("Logged to today's food log"));
     }
   }
   return (
     <div className="flex items-end gap-2 mt-4">
       <label className="text-xs subtle grid gap-1">
-        Grams
+        {t("Grams")}
         <input
           className="field w-24"
           type="number"
@@ -705,7 +724,7 @@ export function BarcodeLog({
       </label>
       <Button onClick={() => void log()}>
         <Plus />
-        Log {Math.round(n(product.calories) * k)} kcal
+        {t("Log")} {Math.round(n(product.calories) * k)} {t("kcal")}
       </Button>
     </div>
   );
@@ -763,7 +782,7 @@ export function CreateRecipe({
   async function estimate() {
     if (!requireUser()) return;
     if (f.title.trim().length < 2 || f.ingredients.trim().length < 3) {
-      toast.error("Add a name and the ingredients first.");
+      toast.error(t("Add a name and the ingredients first."));
       return;
     }
     setBusy(true);
@@ -771,7 +790,7 @@ export function CreateRecipe({
       const r = await estimateFn({
         data: { title: f.title, ingredients: f.ingredients, servings: f.servings },
       });
-      if (r.error || !r.estimate) toast.error(r.error ?? "Could not estimate.");
+      if (r.error || !r.estimate) toast.error(r.error ? t(r.error) : t("Could not estimate."));
       else {
         setF((p) => ({
           ...p,
@@ -785,7 +804,7 @@ export function CreateRecipe({
             ]),
           ],
         }));
-        toast.success("Macros estimated. Check the allergens before saving.");
+        toast.success(t("Macros estimated. Check the allergens before saving."));
       }
     } finally {
       setBusy(false);
@@ -801,11 +820,11 @@ export function CreateRecipe({
       .map((s) => s.trim())
       .filter(Boolean);
     if (!f.title.trim() || !ingredients.length || !f.meals.length) {
-      toast.error("Add a name, ingredients and at least one meal type.");
+      toast.error(t("Add a name, ingredients and at least one meal type."));
       return;
     }
     if (f.protein + f.carbs + f.fat <= 0) {
-      toast.error("Add the macros per serving, or tap “Estimate with AI”.");
+      toast.error(t("Add the macros per serving, or tap “Estimate with AI”."));
       return;
     }
     const input: CustomRecipeInput = {
@@ -828,10 +847,10 @@ export function CreateRecipe({
     const { error } = await supabase
       .from("saved_recipes")
       .insert(toRow(u.id, crypto.randomUUID(), input));
-    if (error) toast.error("Could not save your recipe.");
+    if (error) toast.error(t("Could not save your recipe."));
     else {
       await refresh();
-      toast.success("Recipe saved. It can now appear in your weekly plan.");
+      toast.success(t("Recipe saved. It can now appear in your weekly plan."));
       onOpenChange(false);
       setF((p) => ({
         ...p,
@@ -851,7 +870,7 @@ export function CreateRecipe({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create a recipe</DialogTitle>
+          <DialogTitle>{t("Create a recipe")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={save} className="form-grid">
           <div className="flex flex-wrap gap-1">
@@ -867,7 +886,7 @@ export function CreateRecipe({
             ))}
           </div>
           <label>
-            Name
+            {t("Name")}
             <input
               className="field"
               value={f.title}
@@ -878,7 +897,7 @@ export function CreateRecipe({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label>
-              Minutes
+              {t("Minutes")}
               <input
                 className="field"
                 type="number"
@@ -888,7 +907,7 @@ export function CreateRecipe({
               />
             </label>
             <label>
-              Servings it makes
+              {t("Servings it makes")}
               <input
                 className="field"
                 type="number"
@@ -900,16 +919,16 @@ export function CreateRecipe({
             </label>
           </div>
           <label>
-            Ingredients, one per line, with amounts
+            {t("Ingredients, one per line, with amounts")}
             <textarea
               className="field min-h-28"
               value={f.ingredients}
               onChange={(e) => set("ingredients", e.target.value)}
-              placeholder={"200 g chicken breast\n1 cup rice\n1 tbsp olive oil"}
+              placeholder={t("200 g chicken breast\n1 cup rice\n1 tbsp olive oil")}
             />
           </label>
           <label>
-            Steps, one per line
+            {t("Steps, one per line")}
             <textarea
               className="field min-h-24"
               value={f.steps}
@@ -917,7 +936,9 @@ export function CreateRecipe({
             />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">Per serving: {kcal} kcal</span>
+            <span className="text-sm font-semibold">
+              {t("Per serving:")} {kcal} {t("kcal")}
+            </span>
             <Button
               type="button"
               variant="outline"
@@ -925,13 +946,13 @@ export function CreateRecipe({
               onClick={() => void estimate()}
               className="gap-2"
             >
-              {busy ? <Loader2 className="animate-spin" size={16} /> : <Wand2 size={16} />}Estimate
-              with AI
+              {busy ? <Loader2 className="animate-spin" size={16} /> : <Wand2 size={16} />}
+              {t("Estimate with AI")}
             </Button>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <label>
-              Protein g
+              {t("Protein g")}
               <input
                 className="field"
                 type="number"
@@ -941,7 +962,7 @@ export function CreateRecipe({
               />
             </label>
             <label>
-              Carbs g
+              {t("Carbs g")}
               <input
                 className="field"
                 type="number"
@@ -951,7 +972,7 @@ export function CreateRecipe({
               />
             </label>
             <label>
-              Fat g
+              {t("Fat g")}
               <input
                 className="field"
                 type="number"
@@ -962,7 +983,7 @@ export function CreateRecipe({
             </label>
           </div>
           <fieldset className="grid gap-2">
-            <legend className="text-sm font-semibold mb-1">Good for</legend>
+            <legend className="text-sm font-semibold mb-1">{t("Good for")}</legend>
             <div className="survey-chips wrap">
               {mealOptions.map((m) => (
                 <button
@@ -971,13 +992,13 @@ export function CreateRecipe({
                   className={f.meals.includes(m) ? "selected" : ""}
                   onClick={() => set("meals", toggle(f.meals, m))}
                 >
-                  {m}
+                  {t(m)}
                 </button>
               ))}
             </div>
           </fieldset>
           <fieldset className="grid gap-2">
-            <legend className="text-sm font-semibold mb-1">Contains (allergens)</legend>
+            <legend className="text-sm font-semibold mb-1">{t("Contains (allergens)")}</legend>
             <div className="survey-chips wrap">
               {commonAllergens.map((a) => (
                 <button
@@ -986,39 +1007,39 @@ export function CreateRecipe({
                   className={f.allergens.includes(a) ? "selected" : ""}
                   onClick={() => set("allergens", toggle(f.allergens, a))}
                 >
-                  {a}
+                  {t(a)}
                 </button>
               ))}
             </div>
           </fieldset>
           <div className="grid grid-cols-2 gap-3">
             <label>
-              Type
+              {t("Type")}
               <select
                 className="field"
                 value={f.animal}
                 onChange={(e) => set("animal", e.target.value as Animal)}
               >
-                <option value="meat">Has meat</option>
-                <option value="fish">Fish or seafood</option>
-                <option value="veg">Vegetarian</option>
-                <option value="vegan">Vegan</option>
+                <option value="meat">{t("Has meat")}</option>
+                <option value="fish">{t("Fish or seafood")}</option>
+                <option value="veg">{t("Vegetarian")}</option>
+                <option value="vegan">{t("Vegan")}</option>
               </select>
             </label>
             <label>
-              Cost
+              {t("Cost")}
               <select
                 className="field"
                 value={f.cost}
                 onChange={(e) => set("cost", Number(e.target.value) as 1 | 2 | 3)}
               >
-                <option value={1}>Budget</option>
-                <option value={2}>Moderate</option>
-                <option value={3}>Premium</option>
+                <option value={1}>{t("Budget")}</option>
+                <option value={2}>{t("Moderate")}</option>
+                <option value={3}>{t("Premium")}</option>
               </select>
             </label>
           </div>
-          <Button>Save recipe</Button>
+          <Button>{t("Save recipe")}</Button>
         </form>
       </DialogContent>
     </Dialog>

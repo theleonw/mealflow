@@ -5,6 +5,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { isNativeApp, nativePlatform } from "@/lib/native";
 import { applyReminders, readReminderSettings } from "@/lib/reminders";
 import { useMealFlow } from "./mealflow-provider";
+import { useLang } from "@/lib/i18n";
 import { useHealthEntries } from "./health-link";
 import { syncToHealth } from "@/lib/health";
 
@@ -34,13 +35,16 @@ export function NativeBridge() {
   }, [router]);
 
   // Keep "pantry about to expire" reminders in step with the pantry.
+  // Also reschedule when the language changes, so reminders read in the chosen language.
   const pantryKey = pantry.map((p) => `${p.id}:${p.expires_on}`).join("|");
+  const lang = useLang();
   useEffect(() => {
     if (!isNativeApp()) return;
     const settings = readReminderSettings();
-    if (settings.pantry) void applyReminders(settings, pantry).catch(() => undefined);
+    if (Object.values(settings).some(Boolean))
+      void applyReminders(settings, pantry).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pantryKey]);
+  }, [pantryKey, lang]);
 
   // Send newly logged meals and water to Apple Health / Health Connect when linked.
   const entries = useHealthEntries();

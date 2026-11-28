@@ -27,6 +27,7 @@ import {
 import { savePlan, writePendingPlan } from "@/lib/save-plan";
 import { useMealFlow } from "./mealflow-provider";
 
+import { t } from "@/lib/i18n";
 const diets: { id: Diet; detail: string }[] = [
   { id: "Balanced", detail: "A bit of everything" },
   { id: "High-protein", detail: "Training or building muscle" },
@@ -98,8 +99,8 @@ function Option({
     >
       {icon && <span className="survey-option-icon">{icon}</span>}
       <span className="min-w-0 flex-1 text-left">
-        <span className="block font-semibold">{title}</span>
-        {detail && <span className="block subtle mt-0.5">{detail}</span>}
+        <span className="block font-semibold">{t(title)}</span>
+        {detail && <span className="block subtle mt-0.5">{t(detail)}</span>}
       </span>
       <span className="survey-check">{selected && <Check size={14} />}</span>
     </button>
@@ -125,7 +126,7 @@ function NumberField({
     <div className="survey-number">
       <button
         type="button"
-        aria-label="Less"
+        aria-label={t("Less")}
         onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))}
       >
         −
@@ -144,7 +145,7 @@ function NumberField({
       </label>
       <button
         type="button"
-        aria-label="More"
+        aria-label={t("More")}
         onClick={() => onChange(Math.min(max, +(value + step).toFixed(2)))}
       >
         +
@@ -202,7 +203,7 @@ export function Onboarding() {
         <input
           className="survey-input"
           autoFocus
-          placeholder="Your name"
+          placeholder={t("Your name")}
           value={a.name}
           onChange={(e) => set("name", e.target.value)}
           maxLength={40}
@@ -222,14 +223,14 @@ export function Onboarding() {
               set("goal", "lose");
               set("rate", 0.5);
             }}
-            title="Lose fat"
+            title={t("Lose fat")}
             detail="Eat a little less than you burn"
             icon={<Flame size={20} />}
           />
           <Option
             selected={a.goal === "maintain"}
             onClick={() => set("goal", "maintain")}
-            title="Maintain weight"
+            title={t("Maintain weight")}
             detail="Eat better, keep your weight"
             icon={<Leaf size={20} />}
           />
@@ -239,7 +240,7 @@ export function Onboarding() {
               set("goal", "gain");
               set("rate", 0.25);
             }}
-            title="Build muscle"
+            title={t("Build muscle")}
             detail="A small surplus plus training"
             icon={<Target size={20} />}
           />
@@ -256,9 +257,13 @@ export function Onboarding() {
           <Option
             selected={a.sex === "female"}
             onClick={() => set("sex", "female")}
-            title="Female"
+            title={t("Female")}
           />
-          <Option selected={a.sex === "male"} onClick={() => set("sex", "male")} title="Male" />
+          <Option
+            selected={a.sex === "male"}
+            onClick={() => set("sex", "male")}
+            title={t("Male")}
+          />
         </div>
       ),
     },
@@ -270,8 +275,8 @@ export function Onboarding() {
       skip: (x) => x.sex !== "female",
       body: (
         <div className="survey-options">
-          <Option selected={!a.pregnant} onClick={() => set("pregnant", false)} title="No" />
-          <Option selected={a.pregnant} onClick={() => set("pregnant", true)} title="Yes" />
+          <Option selected={!a.pregnant} onClick={() => set("pregnant", false)} title={t("No")} />
+          <Option selected={a.pregnant} onClick={() => set("pregnant", true)} title={t("Yes")} />
         </div>
       ),
     },
@@ -346,7 +351,7 @@ export function Onboarding() {
               next();
             }}
           >
-            I don’t have one
+            {t("I don’t have one")}
           </button>
         </div>
       ),
@@ -439,7 +444,7 @@ export function Onboarding() {
               className={a.allergies.length === 0 ? "selected" : ""}
               onClick={() => set("allergies", [])}
             >
-              None
+              {t("None")}
             </button>
             {commonAllergens.map((n) => (
               <button
@@ -448,7 +453,7 @@ export function Onboarding() {
                 className={a.allergies.includes(n) ? "selected" : ""}
                 onClick={() => toggleAllergy(n)}
               >
-                {n}
+                {t(n)}
               </button>
             ))}
             {a.allergies
@@ -470,12 +475,12 @@ export function Onboarding() {
           >
             <input
               className="survey-input flex-1"
-              placeholder="Another one, e.g. strawberries"
+              placeholder={t("Another one, e.g. strawberries")}
               value={other}
               onChange={(e) => setOther(e.target.value)}
             />
             <Button type="submit" variant="outline" className="h-auto px-5">
-              Add
+              {t("Add")}
             </Button>
           </form>
         </div>
@@ -489,7 +494,7 @@ export function Onboarding() {
       body: (
         <textarea
           className="survey-input min-h-28"
-          placeholder="e.g. mushrooms, liver, coriander"
+          placeholder={t("e.g. mushrooms, liver, coriander")}
           value={a.dislikes}
           onChange={(e) => set("dislikes", e.target.value)}
           maxLength={300}
@@ -527,12 +532,12 @@ export function Onboarding() {
             [20, "About 20 minutes", "Quick one-pan meals"],
             [40, "About 40 minutes", "Regular home cooking"],
             [60, "An hour or more", "I enjoy cooking"],
-          ].map(([m, t, d]) => (
+          ].map(([m, label, d]) => (
             <Option
               key={m}
               selected={a.cookingMinutes === m}
               onClick={() => set("cookingMinutes", m as number)}
-              title={t as string}
+              title={label as string}
               detail={d as string}
             />
           ))}
@@ -548,19 +553,19 @@ export function Onboarding() {
           <Option
             selected={a.cookingSkill === "beginner"}
             onClick={() => set("cookingSkill", "beginner")}
-            title="Beginner"
+            title={t("Beginner")}
             detail="Simple recipes, few steps"
           />
           <Option
             selected={a.cookingSkill === "intermediate"}
             onClick={() => set("cookingSkill", "intermediate")}
-            title="Comfortable"
+            title={t("Comfortable")}
             detail="I can follow most recipes"
           />
           <Option
             selected={a.cookingSkill === "advanced"}
             onClick={() => set("cookingSkill", "advanced")}
-            title="Confident"
+            title={t("Confident")}
             detail="I improvise and batch cook"
           />
         </div>
@@ -626,20 +631,20 @@ export function Onboarding() {
           <Option
             selected={a.budgetLevel === "tight"}
             onClick={() => set("budgetLevel", "tight")}
-            title="Tight"
+            title={t("Tight")}
             detail="Every coin counts"
             icon={<PiggyBank size={20} />}
           />
           <Option
             selected={a.budgetLevel === "moderate"}
             onClick={() => set("budgetLevel", "moderate")}
-            title="Moderate"
+            title={t("Moderate")}
             detail="Careful, with some treats"
           />
           <Option
             selected={a.budgetLevel === "flexible"}
             onClick={() => set("budgetLevel", "flexible")}
-            title="Flexible"
+            title={t("Flexible")}
             detail="Quality matters more than price"
           />
         </div>
@@ -655,12 +660,12 @@ export function Onboarding() {
             [1, "Once a week"],
             [2, "Twice a week"],
             [4, "Several times a week"],
-          ].map(([n, t]) => (
+          ].map(([n, label]) => (
             <Option
               key={n}
               selected={a.shoppingPerWeek === n}
               onClick={() => set("shoppingPerWeek", n as number)}
-              title={t as string}
+              title={label as string}
             />
           ))}
         </div>
@@ -713,11 +718,11 @@ export function Onboarding() {
     const error = await savePlan(user, stored);
     setSaving(false);
     if (error) {
-      toast.error("We could not save your plan. Please try again.");
+      toast.error(t("We could not save your plan. Please try again."));
       return;
     }
     await refresh();
-    toast.success("Your nutrition plan is saved");
+    toast.success(t("Your nutrition plan is saved"));
     void navigate({ to: "/" });
   }
 
@@ -729,7 +734,7 @@ export function Onboarding() {
   return (
     <div className="survey-page">
       <header className="survey-header">
-        <button type="button" className="survey-back" aria-label="Back" onClick={back}>
+        <button type="button" className="survey-back" aria-label={t("Back")} onClick={back}>
           <ArrowLeft size={20} />
         </button>
         <div
@@ -741,7 +746,7 @@ export function Onboarding() {
         >
           <span style={{ width: `${progress}%` }} />
         </div>
-        <Link to="/" className="survey-close" aria-label="Close">
+        <Link to="/" className="survey-close" aria-label={t("Close")}>
           <X size={20} />
         </Link>
       </header>
@@ -749,14 +754,14 @@ export function Onboarding() {
       {!done ? (
         <main className="survey-main" key={step.id}>
           <p className="eyebrow">
-            {step.section} · {index + 1} of {visible.length}
+            {t(step.section)} · {t("{n} of {total}", { n: index + 1, total: visible.length })}
           </p>
-          <h1 className="survey-title">{step.title}</h1>
-          {step.subtitle && <p className="subtle mt-2 text-[15px]">{step.subtitle}</p>}
+          <h1 className="survey-title">{t(step.title)}</h1>
+          {step.subtitle && <p className="subtle mt-2 text-[15px]">{t(step.subtitle)}</p>}
           <div className="mt-7">{step.body}</div>
           <div className="survey-footer">
             <Button className="w-full h-13 text-[15px] gap-2" disabled={!canNext} onClick={next}>
-              {index === visible.length - 1 ? "See my plan" : "Continue"}
+              {index === visible.length - 1 ? t("See my plan") : t("Continue")}
               <ArrowRight size={18} />
             </Button>
           </div>
@@ -765,12 +770,14 @@ export function Onboarding() {
         <main className="survey-main survey-result">
           <p className="eyebrow flex items-center gap-2">
             <Sparkles size={14} />
-            Your plan{a.name ? `, ${a.name.trim()}` : ""}
+            {t("Your plan")}
+            {a.name ? `, ${a.name.trim()}` : ""}
           </p>
-          <h1 className="survey-title">Here is your starting point.</h1>
+          <h1 className="survey-title">{t("Here is your starting point.")}</h1>
           <p className="subtle mt-2 text-[15px]">
-            Built from your body, activity, goal, allergies and budget. These are estimates: we will
-            adjust as you log your weight.
+            {t(
+              "Built from your body, activity, goal, allergies and budget. These are estimates: we will adjust as you log your weight.",
+            )}
           </p>
 
           {plan.warnings.map((w) => (
@@ -781,13 +788,14 @@ export function Onboarding() {
           ))}
 
           <section className="plan-hero">
-            <span className="subtle">Daily target</span>
+            <span className="subtle">{t("Daily target")}</span>
             <div className="plan-kcal">
               {plan.calories.toLocaleString()}
-              <small>kcal</small>
+              <small>{t("kcal")}</small>
             </div>
             <span className="subtle">
-              Maintenance ≈ {plan.tdee.toLocaleString()} kcal · {plan.perMealCalories} kcal per meal
+              {t("Maintenance ≈")} {plan.tdee.toLocaleString()} {t("kcal ·")} {plan.perMealCalories}{" "}
+              {t("kcal per meal")}
             </span>
             <div className="plan-bar" aria-hidden="true">
               <span className="p" style={{ width: `${kcalP}%` }} />
@@ -797,17 +805,20 @@ export function Onboarding() {
             <div className="plan-macros">
               <div>
                 <span className="dot p" />
-                Protein<strong>{plan.protein} g</strong>
+                {t("Protein")}
+                <strong>{plan.protein} g</strong>
                 <small>{kcalP}%</small>
               </div>
               <div>
                 <span className="dot c" />
-                Carbs<strong>{plan.carbs} g</strong>
+                {t("Carbs")}
+                <strong>{plan.carbs} g</strong>
                 <small>{kcalC}%</small>
               </div>
               <div>
                 <span className="dot f" />
-                Fat<strong>{plan.fat} g</strong>
+                {t("Fat")}
+                <strong>{plan.fat} g</strong>
                 <small>{kcalF}%</small>
               </div>
             </div>
@@ -816,59 +827,66 @@ export function Onboarding() {
           <div className="plan-grid">
             <div className="stat-card">
               <Droplets className="text-water" size={20} />
-              <p className="subtle mt-2">Water</p>
+              <p className="subtle mt-2">{t("Water")}</p>
               <p className="stat-value">{(plan.waterMl / 1000).toFixed(1)} L</p>
             </div>
             <div className="stat-card">
               <Wheat className="text-primary" size={20} />
-              <p className="subtle mt-2">Fiber</p>
+              <p className="subtle mt-2">{t("Fiber")}</p>
               <p className="stat-value">{plan.fiber} g</p>
             </div>
             <div className="stat-card">
               <PiggyBank className="text-primary" size={20} />
-              <p className="subtle mt-2">Per person a day</p>
+              <p className="subtle mt-2">{t("Per person a day")}</p>
               <p className="stat-value">{money(plan.dailyBudget)}</p>
             </div>
             <div className="stat-card">
               <Target className="text-primary" size={20} />
-              <p className="subtle mt-2">{plan.weeksToTarget ? "Time to target" : "Per meal"}</p>
+              <p className="subtle mt-2">
+                {plan.weeksToTarget ? t("Time to target") : t("Per meal")}
+              </p>
               <p className="stat-value">
-                {plan.weeksToTarget ? `~${plan.weeksToTarget} wk` : money(plan.perMealBudget)}
+                {plan.weeksToTarget
+                  ? t("~{n} wk", { n: plan.weeksToTarget })
+                  : money(plan.perMealBudget)}
               </p>
             </div>
           </div>
 
           <section className="mt-8">
-            <h2 className="section-title">Proteins that fit your budget</h2>
-            <p className="subtle mt-1">Filtered by your diet and allergies, cheapest first.</p>
+            <h2 className="section-title">{t("Proteins that fit your budget")}</h2>
+            <p className="subtle mt-1">
+              {t("Filtered by your diet and allergies, cheapest first.")}
+            </p>
             <div className="survey-chips wrap mt-4 static">
               {plan.proteinSources.map((f) => (
-                <span key={f}>{f}</span>
+                <span key={f}>{t(f)}</span>
               ))}
             </div>
-            <h2 className="section-title mt-7">Carbs to build meals on</h2>
+            <h2 className="section-title mt-7">{t("Carbs to build meals on")}</h2>
             <div className="survey-chips wrap mt-4 static">
               {plan.carbSources.map((f) => (
-                <span key={f}>{f}</span>
+                <span key={f}>{t(f)}</span>
               ))}
             </div>
           </section>
 
           <section className="mt-8">
-            <h2 className="section-title">Tips for you</h2>
+            <h2 className="section-title">{t("Tips for you")}</h2>
             <ul className="plan-tips">
-              {plan.tips.map((t) => (
-                <li key={t}>
+              {plan.tips.map((tip) => (
+                <li key={tip}>
                   <Check size={16} className="text-primary shrink-0 mt-1" />
-                  {t}
+                  {tip}
                 </li>
               ))}
             </ul>
           </section>
 
           <p className="subtle mt-8 text-xs">
-            MealFlow does not give medical advice. If you have a medical condition, an eating
-            disorder history, or are pregnant, check your plan with a professional.
+            {t(
+              "MealFlow does not give medical advice. If you have a medical condition, an eating disorder history, or are pregnant, check your plan with a professional.",
+            )}
           </p>
 
           <div className="survey-footer">
@@ -877,7 +895,11 @@ export function Onboarding() {
               disabled={saving}
               onClick={() => void save()}
             >
-              {saving ? "Saving…" : user ? "Save my plan" : "Create account to save my plan"}
+              {saving
+                ? t("Saving…")
+                : user
+                  ? t("Save my plan")
+                  : t("Create account to save my plan")}
               <ArrowRight size={18} />
             </Button>
             <Button
@@ -888,7 +910,7 @@ export function Onboarding() {
                 setIndex(0);
               }}
             >
-              Change my answers
+              {t("Change my answers")}
             </Button>
           </div>
         </main>

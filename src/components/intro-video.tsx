@@ -4,6 +4,7 @@ import { ArrowRight, Leaf, ScanLine, Sparkles } from "lucide-react";
 import { useMealFlow } from "./mealflow-provider";
 import { introSeen, markIntroSeen } from "@/lib/appearance";
 
+import { t } from "@/lib/i18n";
 /**
  * Welcome film: a short motion-graphics intro drawn in code (SVG + CSS), so it is crisp on
  * every screen, weighs almost nothing and plays offline inside the phone apps.
@@ -55,7 +56,7 @@ export function IntroVideo() {
   const start = () => finish(ready && user ? undefined : "/login");
 
   return (
-    <div className="intro" role="dialog" aria-modal="true" aria-label="Welcome to MealFlow">
+    <div className="intro" role="dialog" aria-modal="true" aria-label={t("Welcome to MealFlow")}>
       <div className="intro-bg" aria-hidden>
         <span />
         <span />
@@ -74,7 +75,7 @@ export function IntroVideo() {
         </div>
         {!end && (
           <button type="button" className="intro-skip" onClick={() => setScene(scenes.length)}>
-            Saltar
+            {t("Skip")}
           </button>
         )}
       </div>
@@ -85,19 +86,20 @@ export function IntroVideo() {
             <Leaf size={34} />
           </div>
           <h1 className="intro-word">
-            mealflow<span>.</span>
+            {t("mealflow")}
+            <span>.</span>
           </h1>
           <p className="intro-lead">
-            Come mejor. Gasta menos.
+            {t("Eat better. Spend less.")}
             <br />
-            Sin pensarlo dos veces.
+            {t("Without a second thought.")}
           </p>
           <div className="intro-cta">
             <button type="button" className="intro-primary" onClick={start}>
-              Comenzar <ArrowRight size={18} />
+              {t("Get started")} <ArrowRight size={18} />
             </button>
             <button type="button" className="intro-secondary" onClick={() => finish()}>
-              Explorar primero
+              {t("Explore first")}
             </button>
           </div>
         </div>
@@ -107,7 +109,7 @@ export function IntroVideo() {
           className="intro-stage"
           key={scene}
           onClick={() => setScene((s) => s + 1)}
-          aria-label="Next"
+          aria-label={t("Next")}
         >
           {scenes[scene]!.el}
         </button>
@@ -143,7 +145,7 @@ function SceneLogo() {
         ))}
         <span className="dot">.</span>
       </h1>
-      <p className="intro-tag">Tu comida, en flow.</p>
+      <p className="intro-tag">{t("Your food, in flow.")}</p>
     </div>
   );
 }
@@ -165,12 +167,12 @@ function ScenePlan() {
         <div className="plan-list" style={{ animationDelay: "1500ms" }}>
           <span>
             <i />
-            Lista de compras lista
+            {t("Shopping list ready")}
           </span>
-          <strong>12 items</strong>
+          <strong>{t("12 items")}</strong>
         </div>
       </div>
-      <Caption kicker="Planner" title="Tu semana, planeada en segundos." />
+      <Caption kicker="Planner" title={t("Your week, planned in seconds.")} />
     </div>
   );
 }
@@ -194,14 +196,14 @@ function SceneScan() {
         </div>
         <div className="scan-tag t1">
           <Sparkles size={13} />
-          520 kcal
+          {t("520 kcal")}
         </div>
-        <div className="scan-tag t2">Proteína 32 g</div>
+        <div className="scan-tag t2">{t("Protein 32 g")}</div>
         <div className="scan-icon">
           <ScanLine size={18} />
         </div>
       </div>
-      <Caption kicker="Foto con IA" title="Toma una foto. La IA cuenta las calorías." />
+      <Caption kicker="Foto con IA" title={t("Take a photo. AI counts the calories.")} />
     </div>
   );
 }
@@ -238,24 +240,24 @@ function SceneMacros() {
         </svg>
         <div className="macro-center">
           <strong>1.840</strong>
-          <small>kcal hoy</small>
+          <small>{t("kcal today")}</small>
         </div>
         <div className="macro-legend">
           <span>
             <i className="r1" />
-            Proteína
+            {t("Protein")}
           </span>
           <span>
             <i className="r2" />
-            Carbos
+            {t("Carbs")}
           </span>
           <span>
             <i className="r3" />
-            Grasas
+            {t("Fat")}
           </span>
         </div>
       </div>
-      <Caption kicker="Tracker" title="Tus macros, claros cada día." />
+      <Caption kicker="Tracker" title={t("Your macros, clear every day.")} />
     </div>
   );
 }

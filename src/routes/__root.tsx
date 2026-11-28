@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { MealFlowProvider } from "@/components/mealflow-provider";
 import { MealFlowShell } from "@/components/mealflow-shell";
+import { LanguageBoundary } from "@/components/language-boundary";
 import { NativeBridge } from "@/components/native-bridge";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -139,9 +140,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <MealFlowProvider>
-        <MealFlowShell>
-          <Outlet />
-        </MealFlowShell>
+        <LanguageBoundary>
+          <MealFlowShell>
+            <Outlet />
+          </MealFlowShell>
+        </LanguageBoundary>
         <Toaster />
         <NativeBridge />
       </MealFlowProvider>

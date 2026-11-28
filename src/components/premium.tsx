@@ -3,11 +3,18 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Crown, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { PAYMENTS_ENABLED, isPremium, premiumFeatures, premiumPlans } from "@/lib/premium";
+import {
+  FREE_AI_DAILY,
+  PAYMENTS_ENABLED,
+  isPremium,
+  premiumFeatures,
+  premiumPlans,
+} from "@/lib/premium";
 import { useMealFlow } from "./mealflow-provider";
 import { useIsNativeApp } from "@/lib/native";
 import { buyPremium, inAppPurchasesEnabled, restorePremium } from "@/lib/purchases";
 
+import { t } from "@/lib/i18n";
 export function Premium() {
   const { user } = useMealFlow();
   const [plan, setPlan] = useState<(typeof premiumPlans)[number]["id"]>("yearly");
@@ -28,18 +35,18 @@ export function Premium() {
   async function subscribe() {
     if (!user) return;
     if (!PAYMENTS_ENABLED) {
-      toast("Payments are being connected. You will be able to subscribe very soon.");
+      toast(t("Payments are being connected. You will be able to subscribe very soon."));
       return;
     }
     if (!native) return;
     setBuying(true);
     try {
       const outcome = await buyPremium(user.id, plan);
-      if (outcome === "purchased") toast.success("¡Bienvenido a Premium!");
+      if (outcome === "purchased") toast.success(t("Welcome to Premium!"));
       else if (outcome === "unavailable")
-        toast.error("Este plan no está disponible en la tienda ahora mismo.");
+        toast.error(t("This plan is not available in the store right now."));
     } catch {
-      toast.error("La compra no se completó. No se hizo ningún cobro.");
+      toast.error(t("The purchase did not go through. You were not charged."));
     } finally {
       setBuying(false);
     }
@@ -51,11 +58,11 @@ export function Premium() {
     try {
       toast(
         (await restorePremium(user.id))
-          ? "Compras restauradas."
-          : "No encontramos compras para restaurar.",
+          ? t("Purchases restored.")
+          : t("We did not find any purchases to restore."),
       );
     } catch {
-      toast.error("No pudimos restaurar tus compras.");
+      toast.error(t("We could not restore your purchases."));
     } finally {
       setBuying(false);
     }
@@ -64,24 +71,25 @@ export function Premium() {
   return (
     <div className="premium-page">
       <header className="survey-header">
-        <Link to="/" className="survey-back" aria-label="Back">
+        <Link to="/" className="survey-back" aria-label={t("Back")}>
           <ArrowLeft size={20} />
         </Link>
       </header>
       <main className="survey-main">
         <span className="premium-badge">
-          <Crown size={16} /> MealFlow Premium
+          <Crown size={16} /> {t("MealFlow Premium")}
         </span>
-        <h1 className="survey-title">Eat better on autopilot.</h1>
+        <h1 className="survey-title">{t("Eat better on autopilot.")}</h1>
         <p className="subtle mt-2 text-[15px]">
-          Your plan, your budget and your allergies, turned into a full week of meals that adapts as
-          you progress.
+          {t(
+            "Your plan, your budget and your allergies, turned into a full week of meals that adapts as you progress.",
+          )}
         </p>
 
         {active ? (
           <p className="stat-card mt-7 flex items-center gap-3 font-semibold">
-            <Sparkles className="text-primary" /> You are Premium. Thank you for supporting
-            MealFlow.
+            <Sparkles className="text-primary" />{" "}
+            {t("You are Premium. Thank you for supporting MealFlow.")}
           </p>
         ) : !sellable ? null : (
           <div className="grid grid-cols-1 gap-3 mt-7" role="radiogroup">
@@ -95,12 +103,14 @@ export function Premium() {
                 onClick={() => setPlan(p.id)}
               >
                 <span className="min-w-0 flex-1 text-left">
-                  <span className="block font-semibold">{p.name}</span>
-                  <span className="block subtle mt-0.5">{p.note}</span>
+                  <span className="block font-semibold">{t(p.name)}</span>
+                  <span className="block subtle mt-0.5">{t(p.note)}</span>
                 </span>
                 <span className="text-right">
                   <span className="block font-bold text-lg">{fmt(p.price, p.currency)}</span>
-                  <span className="block subtle">per {p.period}</span>
+                  <span className="block subtle">
+                    {t(p.period === "year" ? "per year" : "per month")}
+                  </span>
                 </span>
               </button>
             ))}
@@ -110,15 +120,17 @@ export function Premium() {
         <section className="mt-8 stat-card">
           <div className="premium-row premium-head">
             <span />
-            <span>Free</span>
-            <span>Premium</span>
+            <span>{t("Free")}</span>
+            <span>{t("Premium")}</span>
           </div>
           {premiumFeatures.map((f) => (
             <div className="premium-row" key={f.title}>
-              <span>{f.title}</span>
+              <span>{t(f.title)}</span>
               <span>
                 {typeof f.free === "string" ? (
-                  <span className="text-xs font-semibold text-muted-foreground">{f.free}</span>
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {t("{n}/day", { n: FREE_AI_DAILY })}
+                  </span>
                 ) : f.free ? (
                   <Check size={18} className="text-primary" />
                 ) : (
@@ -132,8 +144,9 @@ export function Premium() {
           ))}
         </section>
         <p className="subtle text-xs mt-5">
-          Subscriptions renew automatically until cancelled. You can cancel anytime from your
-          account settings.
+          {t(
+            "Subscriptions renew automatically until cancelled. You can cancel anytime in Settings.",
+          )}
         </p>
 
         {native && sellable && user && (
@@ -143,7 +156,7 @@ export function Premium() {
             disabled={buying}
             onClick={() => void restore()}
           >
-            Restaurar compras
+            {t("Restore purchases")}
           </Button>
         )}
 
@@ -152,7 +165,9 @@ export function Premium() {
             {user && !sellable ? (
               <p className="stat-card text-center text-sm font-semibold">
                 <Sparkles className="inline text-primary mr-2" size={16} />
-                Early access: every Premium feature is included free with your account for now.
+                {t(
+                  "Early access: every Premium feature is included free with your account for now.",
+                )}
               </p>
             ) : user ? (
               <Button
@@ -161,11 +176,12 @@ export function Premium() {
                 onClick={() => void subscribe()}
               >
                 <Crown size={18} />
-                Get Premium · {fmt(selected.price, selected.currency)}/{selected.period}
+                {t("Get Premium ·")} {fmt(selected.price, selected.currency)}/
+                {t(selected.period === "year" ? "year" : "month")}
               </Button>
             ) : (
               <Button asChild className="w-full h-13 text-[15px]">
-                <Link to="/login">Sign in to get Premium</Link>
+                <Link to="/login">{t("Sign in to get Premium")}</Link>
               </Button>
             )}
           </div>
