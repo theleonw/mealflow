@@ -5,6 +5,8 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { isNativeApp, nativePlatform } from "@/lib/native";
 import { applyReminders, readReminderSettings } from "@/lib/reminders";
 import { useMealFlow } from "./mealflow-provider";
+import { useHealthEntries } from "./health-link";
+import { syncToHealth } from "@/lib/health";
 
 /** Wires the store apps to the phone: back button, notification taps, pantry reminders. Renders nothing. */
 export function NativeBridge() {
@@ -39,6 +41,15 @@ export function NativeBridge() {
     if (settings.pantry) void applyReminders(settings, pantry).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pantryKey]);
+
+  // Send newly logged meals and water to Apple Health / Health Connect when linked.
+  const entries = useHealthEntries();
+  const entriesKey = entries.map((e) => e.id).join("|");
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    void syncToHealth(entries).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entriesKey]);
 
   return null;
 }

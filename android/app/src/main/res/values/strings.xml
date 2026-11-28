@@ -4,4 +4,5 @@
     <string name="title_activity_main">MealFlow</string>
     <string name="package_name">app.mealflow.mobile</string>
     <string name="custom_url_scheme">app.mealflow.mobile</string>
+    <string name="health_connect_privacy_policy_url">https://id-preview--4e7d1c95-a189-4fd4-b6af-d2628a7e4fbc.lovable.app/privacy</string>
 </resources>

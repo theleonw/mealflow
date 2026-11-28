@@ -50,7 +50,8 @@ Google necesita que cada versión vaya firmada con tu "llave de subida". Se crea
    - **Clasificación de contenido**: llena el cuestionario (app de estilo de vida / salud, sin contenido sensible).
    - **Público objetivo**: mayores de 13 años.
    - **Seguridad de los datos**: declara que recoges correo, datos de salud y estado físico (peso, calorías, alergias), fotos (solo para analizarlas, no se guardan), y actividad en la app; que se cifran en tránsito; que no se comparten para publicidad; y que el usuario puede pedir que se borren (la app tiene **Eliminar cuenta** en Perfil, y el enlace web para borrar es `<tu dirección>/privacy`).
-   - **App de salud**: si te lo pregunta, MealFlow es de nutrición y bienestar, no es un dispositivo médico.
+   - **App de salud**: MealFlow es de nutrición y bienestar, no es un dispositivo médico.
+   - **Permisos de Health Connect**: Play te pedirá una declaración. Explica que lees pasos, calorías activas y peso para ajustar el plan de comidas, y que escribes nutrición e hidratación cuando el usuario registra comidas o agua. Indica que los datos no salen del teléfono ni se usan para publicidad.
 4. **Ficha de Play Store**: descripción corta (80 caracteres), descripción larga, ícono 512×512 (puedes usar `assets/icon-only.png`), imagen destacada 1024×500, y al menos 2 capturas de teléfono.
 5. Después de 14 días de prueba cerrada con 12 testers, pide **Acceso a producción** y envía la versión a revisión.
 
@@ -86,7 +87,7 @@ En App Store Connect > tu app > versión **1.0**:
 
 1. **Capturas**: al menos 3 de iPhone de 6,9" (1320×2868 px; sirven las de un iPhone 15/16 Pro Max o del simulador). La app es solo para iPhone, así que no necesitas capturas de iPad.
 2. **Texto**: subtítulo (30 caracteres), descripción, palabras clave, **URL de soporte** (puede ser tu web) y **URL de política de privacidad** (`<tu dirección>/privacy`).
-3. **Privacidad de la app** ("etiquetas nutricionales"): declara Correo, Salud y estado físico, Fotos (no vinculadas ni guardadas), Contenido del usuario, todo **vinculado al usuario**, **sin rastreo** (no tracking).
+3. **Privacidad de la app** ("etiquetas nutricionales"): declara Correo, Salud y estado físico, Fotos (no vinculadas ni guardadas), Contenido del usuario, todo **vinculado al usuario**, **sin rastreo** (no tracking). La app usa HealthKit: en la nota para el revisor explica que es opcional y se activa en Perfil.
 4. **Información para la revisión**: crea una **cuenta de prueba** y escribe el correo y la contraseña. Añade una nota: "Para probar: inicia sesión con la cuenta de prueba. El Chef IA y el escáner de fotos usan IA. La cuenta se puede borrar en Perfil > Eliminar cuenta."
 5. **Clasificación por edad**: cuestionario, resultado esperado 4+ o 12+.
 6. Elige el **build** que subió GitHub y pulsa **Enviar a revisión**. Apple suele responder en 1 a 3 días.
@@ -116,4 +117,4 @@ Apple y Google exigen que las suscripciones digitales compradas dentro de la app
 - Ícono y splash: se regeneran desde `assets/` con `bun run cap:assets`.
 - Recordatorios: notificaciones locales (`src/lib/reminders.ts`), sin servidor de push.
 - Inicio de sesión con Google está oculto en la app del teléfono: Google bloquea su login dentro de vistas web y, si se ofrece, Apple exige también "Iniciar sesión con Apple".
-- Apple Health / Google Health Connect no se integró todavía: añade una declaración extra en Play y una revisión más estricta en Apple. Se puede sumar en una segunda versión.
+- Apple Salud / Health Connect: `src/lib/health.ts` (plugin `@capgo/capacitor-health`). Lee pasos, calorías activas y peso; escribe comidas (kcal) y agua. En Android se quitan del manifiesto todos los permisos de salud que no se usan. La URL de privacidad para Health Connect está en `android/app/src/main/res/values/strings.xml` (`health_connect_privacy_policy_url`): cámbiala a tu dominio publicado.

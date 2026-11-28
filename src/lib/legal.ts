@@ -1,7 +1,7 @@
 // Fill these in before publishing: the stores show them, and the privacy policy needs a real
 // contact. Until then the pages fall back to the support address listed in the store.
-export const LEGAL_OWNER = "";
-export const LEGAL_CONTACT_EMAIL = "";
+export const LEGAL_OWNER = "Alejandro León";
+export const LEGAL_CONTACT_EMAIL = "prometi2008u@gmail.com";
 export const LEGAL_UPDATED = "28 de noviembre de 2026";
 
 export function contactText(): string {
