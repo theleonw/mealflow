@@ -310,4 +310,12 @@ h1,h2,h3 { font-family: var(--font-display); letter-spacing: 0; }
 .plan-grid .stat-value { font-size:20px; }
 .plan-tips { display:grid; gap:12px; margin-top:14px; }
 .plan-tips li { display:flex; gap:10px; font-size:14px; line-height:1.5; }
+
+/* Premium */
+.premium-page { min-height:100dvh; background:var(--background); }
+.premium-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:oklch(0.78 0.13 75 / .18); color:oklch(0.5 0.12 65); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.premium-row { display:grid; grid-template-columns:minmax(0,1fr) 56px 64px; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.premium-row:last-child { border-bottom:0; }
+.premium-row > span:not(:first-child) { display:flex; justify-content:center; }
+.premium-head { font-size:12px; font-weight:700; color:var(--muted-foreground); text-transform:uppercase; padding-top:0; }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; } }
