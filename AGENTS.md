@@ -29,3 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Native store apps use Capacitor (capacitor.config.ts) wrapping the hosted site via server.url, because the app relies on SSR/server functions; switch the URL to the published domain before store builds.
+- Keep a single auth transition subscriber in MealFlowProvider; clear user-owned state and query caches on sign-out to prevent stale private data from surviving account changes.
+- Keep password recovery on the public /reset-password route and require a recovery link before allowing updates; a regular signed-in session is not a recovery grant.
+- Store private identity fields in public.profiles, created by the auth lifecycle trigger; synchronize the existing preference display name to preserve current profile screens.

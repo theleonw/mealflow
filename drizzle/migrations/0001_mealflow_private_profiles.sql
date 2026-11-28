@@ -1,0 +1,14 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '', avatar_url text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read_own ON public.profiles FOR SELECT TO authenticated USING ((SELECT auth.uid()) = id);
+CREATE POLICY profiles_insert_own ON public.profiles FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = id);
+CREATE POLICY profiles_update_own ON public.profiles FOR UPDATE TO authenticated USING ((SELECT auth.uid()) = id) WITH CHECK ((SELECT auth.uid()) = id);
+CREATE FUNCTION public.mealflow_create_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN INSERT INTO public.profiles(id, display_name) VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name','')) ON CONFLICT (id) DO NOTHING; RETURN NEW; END; $$;
+REVOKE ALL ON FUNCTION public.mealflow_create_profile() FROM PUBLIC;
+CREATE TRIGGER mealflow_profile_on_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.mealflow_create_profile();
+INSERT INTO public.profiles(id, display_name) SELECT u.id, COALESCE(p.display_name, u.raw_user_meta_data->>'display_name', '') FROM auth.users u LEFT JOIN public.preferences p ON p.user_id = u.id ON CONFLICT (id) DO NOTHING;
+CREATE FUNCTION public.mealflow_sync_profile_name() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN UPDATE public.profiles SET display_name = NEW.display_name WHERE id = NEW.user_id; RETURN NEW; END; $$;
+REVOKE ALL ON FUNCTION public.mealflow_sync_profile_name() FROM PUBLIC;
+CREATE TRIGGER mealflow_preferences_profile AFTER INSERT OR UPDATE OF display_name ON public.preferences FOR EACH ROW EXECUTE FUNCTION public.mealflow_sync_profile_name();

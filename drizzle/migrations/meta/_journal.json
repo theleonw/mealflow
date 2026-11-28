@@ -8,6 +8,13 @@
       "when": 1794849158684,
       "tag": "0000_mealflow_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795827225105,
+      "tag": "0001_mealflow_private_profiles",
+      "breakpoints": true
     }
   ]
 }
